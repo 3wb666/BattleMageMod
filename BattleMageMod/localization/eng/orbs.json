@@ -1,0 +1,21 @@
+{
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.title": "Neutral Chaser",
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.description": "No passive effect.\n[gold]Evoke:[/gold] Deal 3 damage and draw 1 card.",
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.smartDescription": "No passive effect.\n[gold]Evoke:[/gold] Deal {Evoke} damage and draw 1 card.",
+
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.title": "Ice Chaser",
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.description": "No passive effect.\n[gold]Evoke:[/gold] Deal 3 damage and gain 3 Plating.",
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.smartDescription": "No passive effect.\n[gold]Evoke:[/gold] Deal {Evoke} damage and gain 3 Plating.",
+
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.title": "Fire Chaser",
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.description": "No passive effect.\n[gold]Evoke:[/gold] Gain 1 Strength and 1 Focus for the rest of combat. Cannot stack.",
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.smartDescription": "No passive effect.\n[gold]Evoke:[/gold] Gain 1 Strength and 1 Focus for the rest of combat. Cannot stack.",
+
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.title": "Light Chaser",
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.description": "No passive effect.\n[gold]Evoke:[/gold] Deal 4 damage and gain 1 Energy.",
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.smartDescription": "No passive effect.\n[gold]Evoke:[/gold] Deal {Evoke} damage and gain 1 Energy.",
+
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.title": "Dark Chaser",
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.description": "No passive effect.\n[gold]Evoke:[/gold] Deal 6 damage to ALL enemies and apply 1 Vulnerable.",
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.smartDescription": "No passive effect.\n[gold]Evoke:[/gold] Deal {Evoke} damage to ALL enemies and apply 1 Vulnerable."
+}

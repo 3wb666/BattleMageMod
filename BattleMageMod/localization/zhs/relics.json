@@ -1,0 +1,18 @@
+{
+  "BATTLEMAGEMOD_BATTLE_GLOVES.title": "战斗手套",
+  "BATTLEMAGEMOD_BATTLE_GLOVES.flavor": "专为近身格斗与元素引导打造的战灵制式拳套。",
+  "BATTLEMAGEMOD_BATTLE_GLOVES.description": "战斗开始时获得7个炫纹栏位。攻击命中敌人3次时，生成1个[gold]无属性炫纹[/gold]。进入第3阶段时，若牌组中没有[gold]贝亚娜变身[/gold]，将一张加入牌组。",
+  "BATTLEMAGEMOD_CHASER_MASTER_EMBLEM.title": "炫纹大师徽章",
+  "BATTLEMAGEMOD_CHASER_MASTER_EMBLEM.description": "每场战斗开始时，炫纹槽位上限+1。你每发射5个[gold]炫纹[/gold]，获得1点能量并抽1张牌。",
+  "BATTLEMAGEMOD_APOSTLE_SPEAR.title": "使徒之矛",
+  "BATTLEMAGEMOD_APOSTLE_SPEAR.description": "每回合你打出的第1张攻击牌后，获得1点[gold]力量[/gold]并获得1个随机元素[gold]炫纹[/gold]。",
+  "BATTLEMAGEMOD_ELEMENTAL_PENDULUM.title": "元素谐振器",
+  "BATTLEMAGEMOD_ELEMENTAL_PENDULUM.description": "每场战斗开始时，依次获得[gold]冰[/gold]、[gold]火[/gold]、[gold]光[/gold]、[gold]暗[/gold]属性炫纹各1个。",
+  "BATTLEMAGEMOD_NIU_BATTLE_GLOVES.title": "尼乌的战斗手套",
+  "BATTLEMAGEMOD_NIU_BATTLE_GLOVES.description": "每场战斗获得11个充能球栏位，攻击命中敌人3次时获得1个[gold]无属性炫纹[/gold]。进入第3阶段时，若卡组中没有[gold]贝亚娜变身[/gold]，将一张[gold]贝亚娜变身[/gold]与一张[gold]使徒化身[/gold]加入卡组。",
+
+  "BATTLEMAGEMOD_CHASER_REFILL_POTION.title": "炫纹补充",
+  "BATTLEMAGEMOD_CHASER_REFILL_POTION.description": "获得冰、火、光、暗、[gold]无属性炫纹[/gold]各1个。",
+  "BATTLEMAGEMOD_APOSTLE_ENERGY_POTION.title": "使徒能量",
+  "BATTLEMAGEMOD_APOSTLE_ENERGY_POTION.description": "将一张[gold]使徒化身[/gold]放入手牌中，本回合可以无视前置条件免费打出。"
+}
