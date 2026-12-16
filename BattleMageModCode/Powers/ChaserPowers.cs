@@ -97,9 +97,14 @@ public class BellatrixFormPower : BattleMagePower
 /// <summary>斗神意志：每击中3次获得临时力量、敏捷与集中，下回合结束时消失</summary>
 public class BattleWillPower : BattleMagePower
 {
+    // [Fix] 分别追踪力量 / 敏捷 / 集中的剩余待扣额度：
+    // 某项属性若被外部效果（如《炫纹强压》清空集中）提前消耗，对应额度要同步抵扣，
+    // 否则回合结束时按原始 bonus 无条件扣除，会把属性扣成负数或误扣后续新获得的属性。
     private sealed class TempStatBatch(int bonus)
     {
-        public int Bonus { get; } = bonus;
+        public int StrengthBonus { get; set; } = bonus;
+        public int DexterityBonus { get; set; } = bonus;
+        public int FocusBonus { get; set; } = bonus;
         public bool NextPlayerTurnStarted { get; set; }
     }
 
@@ -116,6 +121,30 @@ public class BattleWillPower : BattleMagePower
 
     /// <summary>[R6 #12] 由《斗神意志》卡牌在打出时传入升级状态</summary>
     public void SetUpgraded(bool upgraded) => _upgraded = upgraded;
+
+    /// <summary>
+    /// 当《炫纹强压》等效果提前消耗玩家的 FocusPower 时，同步抵扣斗神意志记录的待回收集中额度，
+    /// 避免回合结束时重复扣除导致集中变为负数。
+    /// </summary>
+    public void ConsumeTrackedFocus(int consumedAmount)
+    {
+        if (consumedAmount <= 0 || _activeBatches.Count == 0)
+            return;
+
+        int remaining = consumedAmount;
+        foreach (TempStatBatch batch in _activeBatches)
+        {
+            if (remaining <= 0)
+                break;
+
+            if (batch.FocusBonus <= 0)
+                continue;
+
+            int deduct = Math.Min(batch.FocusBonus, remaining);
+            batch.FocusBonus -= deduct;
+            remaining -= deduct;
+        }
+    }
 
     public override async Task AfterDamageGiven(
         PlayerChoiceContext choiceContext,
@@ -181,21 +210,44 @@ public class BattleWillPower : BattleMagePower
         if (side != Owner.Side || _activeBatches.Count == 0)
             return;
 
-        int expiredBonus = 0;
+        // [Fix] 三项属性分别累计到期额度：集中可能已被《炫纹强压》等外部效果提前消耗
+        int expiredStrength = 0;
+        int expiredDexterity = 0;
+        int expiredFocus = 0;
         for (int i = _activeBatches.Count - 1; i >= 0; i--)
         {
             if (_activeBatches[i].NextPlayerTurnStarted)
             {
-                expiredBonus += _activeBatches[i].Bonus;
+                expiredStrength += _activeBatches[i].StrengthBonus;
+                expiredDexterity += _activeBatches[i].DexterityBonus;
+                expiredFocus += _activeBatches[i].FocusBonus;
                 _activeBatches.RemoveAt(i);
             }
         }
 
-        if (expiredBonus > 0)
+        // 扣除前先核对玩家当前实际持有的层数，避免把属性扣成负数
+        if (expiredStrength > 0)
         {
-            await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, -expiredBonus, Owner, null, silent: true);
-            await PowerCmd.Apply<DexterityPower>(choiceContext, Owner, -expiredBonus, Owner, null, silent: true);
-            await PowerCmd.Apply<FocusPower>(choiceContext, Owner, -expiredBonus, Owner, null, silent: true);
+            int currentAmount = (int)Math.Max(0m, Owner.GetPower<StrengthPower>()?.Amount ?? 0m);
+            int actualDeduct = Math.Min(expiredStrength, currentAmount);
+            if (actualDeduct > 0)
+                await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, -actualDeduct, Owner, null, silent: true);
+        }
+
+        if (expiredDexterity > 0)
+        {
+            int currentAmount = (int)Math.Max(0m, Owner.GetPower<DexterityPower>()?.Amount ?? 0m);
+            int actualDeduct = Math.Min(expiredDexterity, currentAmount);
+            if (actualDeduct > 0)
+                await PowerCmd.Apply<DexterityPower>(choiceContext, Owner, -actualDeduct, Owner, null, silent: true);
+        }
+
+        if (expiredFocus > 0)
+        {
+            int currentAmount = (int)Math.Max(0m, Owner.GetPower<FocusPower>()?.Amount ?? 0m);
+            int actualDeduct = Math.Min(expiredFocus, currentAmount);
+            if (actualDeduct > 0)
+                await PowerCmd.Apply<FocusPower>(choiceContext, Owner, -actualDeduct, Owner, null, silent: true);
         }
     }
 }

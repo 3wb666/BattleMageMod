@@ -75,6 +75,9 @@ public class ChaserHighPressure() : BattleMageCard(1, CardType.Attack, CardRarit
         if (focusPower != null && focusStacks > 0m)
         {
             await PowerCmd.Remove(focusPower);
+
+            // [Fix] 若身上存在《斗神意志》，同步抵扣其待回收的临时集中额度，防止下回合结束重复倒扣集中
+            Owner.Creature.GetPower<BattleWillPower>()?.ConsumeTrackedFocus((int)focusStacks);
         }
 
         decimal burstDamage = totalChaserDamage * (focusStacks + 1m);
