@@ -1,0 +1,21 @@
+{
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.title": "无属性炫纹",
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.description": "无被动效果。\n[gold]打出[/gold]：造成3点伤害，抽1张牌。",
+  "BATTLEMAGEMOD_NEUTRAL_CHASER_ORB.smartDescription": "无被动效果。\n[gold]打出[/gold]：造成{Evoke}点伤害，抽1张牌。",
+
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.title": "冰属性炫纹",
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.description": "无被动效果。\n[gold]打出[/gold]：造成3点伤害，获得3层覆甲。",
+  "BATTLEMAGEMOD_ICE_CHASER_ORB.smartDescription": "无被动效果。\n[gold]打出[/gold]：造成{Evoke}点伤害，获得3层覆甲。",
+
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.title": "火属性炫纹",
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.description": "无被动效果。\n[gold]打出[/gold]：打出后本场战斗获得1点力量与1点集中，不可叠加。",
+  "BATTLEMAGEMOD_FIRE_CHASER_ORB.smartDescription": "无被动效果。\n[gold]打出[/gold]：打出后本场战斗获得1点力量与1点集中，不可叠加。",
+
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.title": "光属性炫纹",
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.description": "无被动效果。\n[gold]打出[/gold]：造成4点伤害，获得1点能量。",
+  "BATTLEMAGEMOD_LIGHT_CHASER_ORB.smartDescription": "无被动效果。\n[gold]打出[/gold]：造成{Evoke}点伤害，获得1点能量。",
+
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.title": "暗属性炫纹",
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.description": "无被动效果。\n[gold]打出[/gold]：对所有敌人造成6点伤害，并施加1层易伤。",
+  "BATTLEMAGEMOD_DARK_CHASER_ORB.smartDescription": "无被动效果。\n[gold]打出[/gold]：对所有敌人造成{Evoke}点伤害，并施加1层易伤。"
+}

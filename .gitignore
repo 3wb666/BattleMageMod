@@ -1,0 +1,22 @@
+# Godot 4 / .NET 模组工程忽略项
+
+# Godot 导入缓存与编辑器状态
+.godot/
+.import/
+export.cfg
+*.translation
+
+# .NET 构建产物
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+
+# 运行时打包产物（由构建脚本生成到 mods 目录）
+*.pck
+
+# Windows 与网盘残留文件
+desktop.ini
+Thumbs.db

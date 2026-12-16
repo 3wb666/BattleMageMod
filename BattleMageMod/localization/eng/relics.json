@@ -1,0 +1,22 @@
+{
+  "BATTLEMAGEMOD_BATTLE_GLOVES.title": "Battle Gloves",
+  "BATTLEMAGEMOD_BATTLE_GLOVES.flavor": "Standard-issue war-spirit gauntlets built for close-quarters combat and elemental channeling.",
+  "BATTLEMAGEMOD_BATTLE_GLOVES.description": "At the start of combat, gain 7 Chaser slots. Every 3 times you hit an enemy, channel 1 [gold]Neutral Chaser[/gold]. When you enter Act 3, if your deck has no [gold]Teana Transformation[/gold], add one to it.",
+
+  "BATTLEMAGEMOD_CHASER_MASTER_EMBLEM.title": "Chaser Master Emblem",
+  "BATTLEMAGEMOD_CHASER_MASTER_EMBLEM.description": "At the start of each combat, gain +1 Chaser slot. Every 4 [gold]Chasers[/gold] you launch, gain 1 Energy and draw 1 card.",
+
+  "BATTLEMAGEMOD_APOSTLE_SPEAR.title": "Apostle Spear",
+  "BATTLEMAGEMOD_APOSTLE_SPEAR.description": "After the first Attack you play each turn, gain 1 [gold]Strength[/gold] and channel 1 random elemental [gold]Chaser[/gold].",
+
+  "BATTLEMAGEMOD_ELEMENTAL_PENDULUM.title": "Elemental Resonator",
+  "BATTLEMAGEMOD_ELEMENTAL_PENDULUM.description": "At the start of each combat, channel 1 [gold]Ice[/gold], 1 [gold]Fire[/gold], 1 [gold]Light[/gold], and 1 [gold]Dark[/gold] Chaser.",
+
+  "BATTLEMAGEMOD_NIU_BATTLE_GLOVES.title": "Niu's Battle Gloves",
+  "BATTLEMAGEMOD_NIU_BATTLE_GLOVES.description": "Each combat, gain 11 Orb slots. Every 3 times you hit an enemy, channel 1 [gold]Neutral Chaser[/gold]. When you enter Act 3, if your deck has no [gold]Teana Transformation[/gold], add a [gold]Teana Transformation[/gold] and an [gold]Apostilize[/gold] to it.",
+
+  "BATTLEMAGEMOD_CHASER_REFILL_POTION.title": "Chaser Refill",
+  "BATTLEMAGEMOD_CHASER_REFILL_POTION.description": "Gain 1 Ice, 1 Fire, 1 Light, 1 Dark, and 1 [gold]Neutral Chaser[/gold].",
+  "BATTLEMAGEMOD_APOSTLE_ENERGY_POTION.title": "Apostle Energy",
+  "BATTLEMAGEMOD_APOSTLE_ENERGY_POTION.description": "Add an [gold]Apostilize[/gold] to your hand. This turn, it can be played for free, ignoring its requirements."
+}
