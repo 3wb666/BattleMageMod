@@ -67,6 +67,7 @@ public class BattleGloves : BattleMageRelic
         var stats = BattleMageCombatTracker.Get(Owner.Creature.CombatState);
         stats.TurnHitCount++;
         stats.CombatHitCount++;
+        stats.ChaserLauncherReady = true;
         ApostleTransformationTracker.RecordHit(Owner.Creature.CombatState);
 
         _hitCounter++;

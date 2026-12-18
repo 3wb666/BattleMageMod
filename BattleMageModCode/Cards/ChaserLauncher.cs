@@ -16,13 +16,18 @@ public class ChaserLauncher() : BattleMageCard(0, CardType.Skill, CardRarity.Bas
             if (Owner?.Creature?.CombatState == null)
                 return false;
 
+            // [Fix] 改用 ChaserLauncherReady 判定是否可打出：TurnHitCount 本回合只增不减，
+            // 直接用它会导致《炫纹发射》在本回合内可无限次打出。
             var stats = BattleMageCombatTracker.Get(Owner.Creature.CombatState);
-            return stats.TurnHitCount > 0 && Owner.PlayerCombatState.OrbQueue.Orbs.Count > 0;
+            return stats.ChaserLauncherReady && Owner.PlayerCombatState.OrbQueue.Orbs.Count > 0;
         }
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // [Fix] 打出后立即消耗本次触发资格，需要再打出其他攻击牌命中敌人才能再次使用
+        BattleMageCombatTracker.Get(Owner.Creature.CombatState!).ChaserLauncherReady = false;
+
         int launchCount = IsUpgraded ? 2 : 1;
         for (int i = 0; i < launchCount; i++)
         {

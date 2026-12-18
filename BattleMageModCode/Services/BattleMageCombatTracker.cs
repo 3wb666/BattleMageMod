@@ -13,6 +13,9 @@ public static class BattleMageCombatTracker
         public int AutoChaserHitCounter { get; set; }
         public int ChasersLaunchedThisCombat { get; set; }
         public int StrengthGainedThisCombat { get; set; }
+
+        /// <summary>其他卡牌击中敌人后置为 true；打出《炫纹发射》后置为 false。</summary>
+        public bool ChaserLauncherReady { get; set; }
         public HashSet<string> ElementalChasersLaunched { get; } = [];
     }
 
@@ -30,7 +33,9 @@ public static class BattleMageCombatTracker
 
     public static void ResetTurn(ICombatState combatState)
     {
-        Get(combatState).TurnHitCount = 0;
+        var stats = Get(combatState);
+        stats.TurnHitCount = 0;
+        stats.ChaserLauncherReady = false;
     }
 
     public static void Clear(ICombatState combatState)
