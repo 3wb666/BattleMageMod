@@ -120,7 +120,8 @@ public class ApostleIncarnation() : BattleMageCard(3, CardType.Power, CardRarity
 /// </summary>
 public class OneManArmyShatter() : BattleMageTokenCard(0, CardType.Attack, CardRarity.Token, TargetType.AllEnemies)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    // [R7 #8] T-04 一骑当千碎霸：增加保留词条
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, CardKeyword.Retain];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         // [R6 #16] T-04 一骑当千碎霸：基础伤害由 100 改为 50

@@ -278,7 +278,7 @@ public class FlightLeapPower : BattleMagePower
     }
 }
 
-/// <summary>U-11 破招：攻击意图为攻击的敌人时，造成的伤害提高50%</summary>
+/// <summary>U-11 破招：攻击意图为攻击的敌人时，造成的伤害提高30%</summary>
 public class CounterStrikePower : BattleMagePower
 {
     public override PowerType Type => PowerType.Buff;
@@ -302,13 +302,16 @@ public class CounterStrikePower : BattleMagePower
         {
             bool isAttacking = target.Monster?.NextMove.Intents.Any(i => i is AttackIntent) ?? false;
             if (isAttacking)
-                return 1.5m;
+            {
+                // [R7 #7] U-11 破招：伤害倍率由 1.5（+50%）改为 1.3（+30%）
+                return 1.3m;
+            }
         }
         return base.ModifyDamageMultiplicative(target, amount, props, dealer, cardSource, cardPlay);
     }
 }
 
-/// <summary>U-16 武器精通：每次造成伤害时，额外造成30%（向上取整）伤害，不递归触发，对炫纹无效（R6）</summary>
+/// <summary>U-16 武器精通：每次造成伤害时，额外造成20%（向上取整）伤害，不递归触发，对炫纹无效（R6/R7）</summary>
 public class PoleMasteryPower : BattleMagePower
 {
     private bool _isTriggeringExtraHit;
@@ -341,7 +344,8 @@ public class PoleMasteryPower : BattleMagePower
         if (rawDamage <= 0m)
             return;
 
-        decimal extraDamage = Math.Ceiling(rawDamage * 0.30m) * Amount;
+        // [R7 #6] U-16 武器精通：额外伤害比例由 30% 改为 20%
+        decimal extraDamage = Math.Ceiling(rawDamage * 0.20m) * Amount;
         if (extraDamage <= 0m)
             return;
 

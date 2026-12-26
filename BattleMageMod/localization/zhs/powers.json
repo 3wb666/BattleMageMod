@@ -46,9 +46,9 @@
   "BATTLEMAGEMOD_FLIGHT_LEAP_POWER.title": "跃翔",
   "BATTLEMAGEMOD_FLIGHT_LEAP_POWER.description": "造成的伤害提高50%，受到的伤害减少50%（持续1回合）。",
   "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.title": "破招",
-  "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.description": "攻击意图为攻击的敌人时，伤害提高50%（对[gold]炫纹伤害[/gold]无效）。",
+  "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.description": "攻击意图为攻击的敌人时，伤害提高30%（对[gold]炫纹伤害[/gold]无效）。",
   "BATTLEMAGEMOD_POLE_MASTERY_POWER.title": "武器精通",
-  "BATTLEMAGEMOD_POLE_MASTERY_POWER.description": "每次造成伤害时，额外造成30%（向上取整）的追击伤害（对[gold]炫纹伤害[/gold]无效，且不生成炫纹）。",
+  "BATTLEMAGEMOD_POLE_MASTERY_POWER.description": "每次造成伤害时，额外造成20%（向上取整）的追击伤害（对[gold]炫纹伤害[/gold]无效，且不生成炫纹）。",
   "BATTLEMAGEMOD_BLACK_HOLE_DEBUFF_POWER.title": "湮灭黑洞",
   "BATTLEMAGEMOD_BLACK_HOLE_DEBUFF_POWER.description": "受到的伤害提高，且受到单体伤害时将伤害传导给其他黑洞目标（剩余{Amount}回合）。",
   "BATTLEMAGEMOD_STUNNED_THIS_TURN_POWER.title": "冰冻眩晕",
@@ -68,5 +68,11 @@
   "BATTLEMAGEMOD_CHASER_CORROSION_DEBUFF_POWER.title": "炫纹腐蚀",
   "BATTLEMAGEMOD_CHASER_CORROSION_DEBUFF_POWER.description": "受到的[gold]炫纹伤害[/gold]提高{Amount}%。",
   "BATTLEMAGEMOD_CHARGE_UP_POWER.title": "蓄力",
-  "BATTLEMAGEMOD_CHARGE_UP_POWER.description": "每回合打出的第1张[gold]攻击牌[/gold]额外打出一次。"
+  "BATTLEMAGEMOD_CHARGE_UP_POWER.description": "每回合打出的第1张[gold]攻击牌[/gold]额外打出一次。",
+  "BATTLEMAGEMOD_TEMP_FOCUS_DECAY_POWER.title": "临时集中回收",
+  "BATTLEMAGEMOD_TEMP_FOCUS_DECAY_POWER.description": "本回合结束时回收本次增加的[gold]集中[/gold]。",
+  "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.title": "属性狂暴",
+  "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.description": "使之后所有[gold]炫纹[/gold]打出时附加额外效果。",
+  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.title": "灼烧",
+  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.description": "持有者下回合开始时受到{Amount}点伤害后消耗该状态。"
 }

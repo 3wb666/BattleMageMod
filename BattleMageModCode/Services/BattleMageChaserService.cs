@@ -258,6 +258,22 @@ public static async Task DealChaserDamage(
 public static async Task HandleChaserLauncherPlayedAsync(PlayerChoiceContext choiceContext, Player player)
 {
     int plays = Batch2CombatTracker.RecordChaserLauncherPlayed(player.Creature.CombatState);
+
+    // [R7 #12] C-26 额外连击：《炫纹发射》每打出 3 次，将《额外连击》从抽牌堆/弃牌堆移入手牌。
+    // 只在抽牌堆/弃牌堆中查找，因此已经在手牌中的《额外连击》不会被重复移入（不会卡手）。
+    if (plays % 3 == 0)
+    {
+        var extraCombo = player.PlayerCombatState!.DrawPile.Cards
+            .Concat(player.PlayerCombatState.DiscardPile.Cards)
+            .OfType<ExtraCombo>()
+            .FirstOrDefault();
+
+        if (extraCombo != null)
+        {
+            await CardPileCmd.Add(extraCombo, PileType.Hand);
+        }
+    }
+
     if (plays % 2 != 0)
         return;
 

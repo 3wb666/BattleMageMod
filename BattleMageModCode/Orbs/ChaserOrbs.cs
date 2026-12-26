@@ -45,14 +45,11 @@ public class IceChaserOrb : BattleMageChaserOrb
     }
 }
 
-/// <summary>火属性炫纹：打出后本场战斗获得1点力量与1点集中，不可叠加（R6）</summary>
+/// <summary>火属性炫纹：4点单体伤害，打出后本场战斗获得1点力量与1点集中，不可叠加（R6/R7）</summary>
 public class FireChaserOrb : BattleMageChaserOrb
 {
-    // [R6 #24] 火属性炫纹改为纯增益，不再造成伤害，因此炫纹伤害数值为 0
-    protected override decimal BaseEvokeDamage => 0m;
-
-    // [R6 #24] 火属性炫纹已无伤害数值，隐藏炫纹数值显示，避免牌面出现 "0"
-    public override ModOrbValueDisplayMode ValueDisplayMode => ModOrbValueDisplayMode.Hidden;
+    // [R7 #3] 火属性炫纹：由纯增益恢复为造成 4 点单体伤害，炫纹伤害数值由 0 → 4
+    protected override decimal BaseEvokeDamage => 4m;
 
     public override Color DarkenedColor => Colors.OrangeRed;
     protected override string IconFileName => "plasma_orb";
@@ -60,16 +57,18 @@ public class FireChaserOrb : BattleMageChaserOrb
 
     public override async Task<IEnumerable<Creature>> Evoke(PlayerChoiceContext choiceContext)
     {
+        // [R7 #3] 火属性炫纹：打出时造成 4 点单体伤害（复用炫纹单体伤害管线：
+        // 吃集中、不吃力量、不触发自动炫纹，并正确标记 BattleMageChaserService.IsDealingChaserDamage）。
+        var targets = await DealChaserSingleDamage(choiceContext);
+
         // [R6 #24] 火属性炫纹：打出后本场战斗获得 1 点力量与 1 点集中，不可叠加。
-        // 1) 移除原 6 点单体伤害（R6 已改为纯增益，不再造成伤害）；
-        // 2) 已拥有该能力时不再重复施加力量与集中（不可叠加）；
-        // 3) 该能力在回合结束时不再移除，持续整场战斗。
+        // 已拥有该能力时不再重复施加力量与集中；该能力在回合结束时不再移除，持续整场战斗。
         if (!Owner.Creature.HasPower<FireChaserBuffPower>())
         {
             await PowerCmd.Apply<FireChaserBuffPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, null);
         }
 
-        return Array.Empty<Creature>();
+        return targets;
     }
 }
 

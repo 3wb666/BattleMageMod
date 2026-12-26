@@ -16,6 +16,12 @@ public static class BattleMageCombatTracker
 
         /// <summary>其他卡牌击中敌人后置为 true；打出《炫纹发射》后置为 false。</summary>
         public bool ChaserLauncherReady { get; set; }
+
+        /// <summary>
+        /// [R7 Bug Fix] 标记「本次伤害事件是否已被《替身草人》处理」。
+        /// 用于保证手牌中有 2 张《替身草人》时只消耗最先触发的那 1 张，受击结算结束后复位。
+        /// </summary>
+        public bool SubstituteFigurineIntercepted { get; set; }
         public HashSet<string> ElementalChasersLaunched { get; } = [];
     }
 

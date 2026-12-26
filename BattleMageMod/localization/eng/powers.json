@@ -46,9 +46,9 @@
   "BATTLEMAGEMOD_FLIGHT_LEAP_POWER.title": "Leap",
   "BATTLEMAGEMOD_FLIGHT_LEAP_POWER.description": "Deals 50% more damage and takes 50% less damage (lasts 1 turn).",
   "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.title": "Counter Strike",
-  "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.description": "Deals 50% more damage to enemies that intend to attack (does not apply to [gold]Chaser damage[/gold]).",
+  "BATTLEMAGEMOD_COUNTER_STRIKE_POWER.description": "Deals 30% more damage to enemies that intend to attack (does not apply to [gold]Chaser damage[/gold]).",
   "BATTLEMAGEMOD_POLE_MASTERY_POWER.title": "Weapon Mastery",
-  "BATTLEMAGEMOD_POLE_MASTERY_POWER.description": "Whenever you deal damage, deal an extra 30% (rounded up) as follow-up damage (does not apply to [gold]Chaser damage[/gold], and cannot generate [gold]Chasers[/gold]).",
+  "BATTLEMAGEMOD_POLE_MASTERY_POWER.description": "Whenever you deal damage, deal an extra 20% (rounded up) as follow-up damage (does not apply to [gold]Chaser damage[/gold], and cannot generate [gold]Chasers[/gold]).",
   "BATTLEMAGEMOD_BLACK_HOLE_DEBUFF_POWER.title": "Oblivion Black Hole",
   "BATTLEMAGEMOD_BLACK_HOLE_DEBUFF_POWER.description": "Takes more damage, and single-target damage it takes is passed on to other Black Hole targets ({Amount} turns left).",
   "BATTLEMAGEMOD_STUNNED_THIS_TURN_POWER.title": "Frozen Stun",
@@ -68,5 +68,11 @@
   "BATTLEMAGEMOD_CHASER_CORROSION_DEBUFF_POWER.title": "Chaser Corrosion",
   "BATTLEMAGEMOD_CHASER_CORROSION_DEBUFF_POWER.description": "Takes {Amount}% more damage from [gold]Chasers[/gold].",
   "BATTLEMAGEMOD_CHARGE_UP_POWER.title": "Charge Up",
-  "BATTLEMAGEMOD_CHARGE_UP_POWER.description": "The first [gold]Attack[/gold] card you play each turn is played an extra time."
+  "BATTLEMAGEMOD_CHARGE_UP_POWER.description": "The first [gold]Attack[/gold] card you play each turn is played an extra time.",
+  "BATTLEMAGEMOD_TEMP_FOCUS_DECAY_POWER.title": "Temporary Focus Decay",
+  "BATTLEMAGEMOD_TEMP_FOCUS_DECAY_POWER.description": "Removes the [gold]Focus[/gold] gained this turn at the end of your turn.",
+  "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.title": "Elemental Frenzy",
+  "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.description": "All [gold]Chasers[/gold] evoked afterwards gain an extra effect.",
+  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.title": "Burn",
+  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.description": "The holder takes {Amount} damage at the start of its next turn, then this is removed."
 }

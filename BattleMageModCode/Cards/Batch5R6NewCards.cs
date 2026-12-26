@@ -237,14 +237,16 @@ public class ChargeUp() : BattleMageCard(2, CardType.Power, CardRarity.Rare, Tar
 }
 
 /// <summary>
-/// R-13 力量狂暴（稀有 / 技能 / 1费 / 自身）：
+/// R-12 力量狂暴（稀有 / 技能 / 1费 / 自身）：
+/// 编号说明：R6/R7 蓝图中《力量狂暴》与《蓄力》同标为 R-12（蓝图笔误，重复编号），
+/// 此处按蓝图保持 R-12；R-13 为 R7 新增的《属性狂暴》。
 /// 自身每拥有 1 种增益 BUFF，对自己造成 5 点伤害，增加 1 点力量。升级：1费 → 0费。
 /// </summary>
 public class StrengthFrenzy() : BattleMageCard(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // [R6 #21] R-13 力量狂暴：统计自身增益 BUFF 的"种类数"（按能力类型去重，而非层数总和）
+        // [R6 #21] R-12 力量狂暴：统计自身增益 BUFF 的"种类数"（按能力类型去重，而非层数总和）
         int buffCount = Owner.Creature.Powers
             .Where(p => p.Type == PowerType.Buff)
             .Select(p => p.GetType())
@@ -270,7 +272,7 @@ public class StrengthFrenzy() : BattleMageCard(1, CardType.Skill, CardRarity.Rar
 
     protected override void OnUpgrade()
     {
-        // [R6 #21] R-13 力量狂暴：升级后费用减 1（1 → 0）
+        // [R6 #21] R-12 力量狂暴：升级后费用减 1（1 → 0）
         EnergyCost.UpgradeBy(-1);
     }
 }

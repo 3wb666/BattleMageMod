@@ -48,14 +48,22 @@ public class MagicShield() : BattleMageCard(1, CardType.Skill, CardRarity.Common
 /// <summary>C-14 替身草人：保留，手牌中有此牌时受到攻击，弃掉此牌并将该次攻击无效化并抽1/2张牌</summary>
 public class SubstituteGrassFigurine() : BattleMageCard(0, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    private bool _interceptedCurrentHit;
-
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
 
     protected override Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// [R7 Bug Fix] 判断本次伤害是否为需要替身草人拦截的敌方攻击伤害：
+    /// 目标是玩家本人、伤害来源是敌人、且属于攻击类伤害（含 Move 标记）。
+    /// </summary>
+    private bool IsIncomingAttack(Creature? target, Creature? dealer, ValueProp props) =>
+        target == Owner.Creature &&
+        dealer != null &&
+        dealer != Owner.Creature &&
+        props.HasFlag(ValueProp.Move);
 
     public override decimal ModifyDamageMultiplicative(
             Creature? target,
@@ -65,20 +73,48 @@ public class SubstituteGrassFigurine() : BattleMageCard(0, CardType.Skill, CardR
             CardModel? cardSource,
             CardPlay? cardPlay)
     {
-        if (!_interceptedCurrentHit &&
-            Pile?.Type == PileType.Hand &&
-            target == Owner.Creature &&
-            dealer != null &&
-            dealer != Owner.Creature &&
-            props.HasFlag(ValueProp.Move) &&
-            amount > 0m)
+        // [R7 Bug Fix] 这里只做纯判断并返回倍率，绝不写任何副作用状态。
+        // 该钩子在敌人意图 / 伤害预览阶段同样会被调用：若在此把标记置为 true，
+        // 而预览之后并没有紧跟着触发 AfterDamageReceived，标记就会卡死为 true，
+        // 导致后续真正受击时反而无法拦截（替身草人不起效）。
+        if (Pile?.Type == PileType.Hand &&
+            amount > 0m &&
+            IsIncomingAttack(target, dealer, props))
         {
-            _interceptedCurrentHit = true;
             return 0m;
         }
 
         return base.ModifyDamageMultiplicative(target, amount, props, dealer, cardSource, cardPlay);
     }
+
+    public override async Task BeforeDamageReceived(
+        PlayerChoiceContext choiceContext,
+        Creature target,
+        decimal amount,
+        ValueProp props,
+        Creature? dealer,
+        CardModel? cardSource)
+    {
+        await base.BeforeDamageReceived(choiceContext, target, amount, props, dealer, cardSource);
+
+        // [R7 Bug Fix] 弃牌 + 抽牌只在真实受击结算时执行：
+        // BeforeDamageReceived 仅由 CreatureCmd.Damage 的真实伤害流程触发，预览阶段不会调用。
+        if (Pile?.Type != PileType.Hand || !IsIncomingAttack(target, dealer, props))
+            return;
+
+        // 手牌中有 2 张《替身草人》时，只让最先触发的那 1 张消耗：
+        // 用战斗级标记记录“本次伤害事件已被替身草人处理”，在受击结算结束后复位。
+        var stats = BattleMageCombatTracker.Get(Owner.Creature.CombatState!);
+        if (stats.SubstituteFigurineIntercepted)
+            return;
+
+        stats.SubstituteFigurineIntercepted = true;
+
+        // 立即离开手牌：同一张《替身草人》在一次多段攻击中只会拦截 1 次
+        await CardPileCmd.Add(this, PileType.Discard);
+        await CardPileCmd.Draw(choiceContext, IsUpgraded ? 2m : 1m, Owner);
+    }
+
     public override async Task AfterDamageReceived(
         PlayerChoiceContext choiceContext,
         Creature target,
@@ -89,14 +125,10 @@ public class SubstituteGrassFigurine() : BattleMageCard(0, CardType.Skill, CardR
     {
         await base.AfterDamageReceived(choiceContext, target, result, props, dealer, cardSource);
 
-        if (_interceptedCurrentHit && target == Owner.Creature)
+        // [R7 Bug Fix] 受击结算结束，复位“本次伤害事件已被替身草人处理”的标记
+        if (target == Owner.Creature)
         {
-            _interceptedCurrentHit = false;
-            if (Pile?.Type == PileType.Hand)
-            {
-                await CardPileCmd.Add(this, PileType.Discard);
-                await CardPileCmd.Draw(choiceContext, IsUpgraded ? 2m : 1m, Owner);
-            }
+            BattleMageCombatTracker.Get(Owner.Creature.CombatState!).SubstituteFigurineIntercepted = false;
         }
     }
 
@@ -215,8 +247,8 @@ public class EnhancedMagicShield() : BattleMageCard(1, CardType.Skill, CardRarit
     }
 }
 
-/// <summary>U-11 破招：攻击敌人时，如果敌人意图为攻击，使造成的伤害提高50%（对炫纹无效），升级后费用减1（R6）</summary>
-public class CounterStrike() : BattleMageCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+/// <summary>U-11 破招：攻击敌人时，如果敌人意图为攻击，使造成的伤害提高30%（对炫纹无效），基础费用2、升级后费用减1（R6/R7）</summary>
+public class CounterStrike() : BattleMageCard(2, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -229,7 +261,7 @@ public class CounterStrike() : BattleMageCard(1, CardType.Power, CardRarity.Unco
     }
 }
 
-/// <summary>U-16 武器精通：每次造成伤害时，额外造成一次30%（向上取整）伤害，不递归触发，对炫纹无效，升级后费用减1（R6）</summary>
+/// <summary>U-16 武器精通：每次造成伤害时，额外造成一次20%（向上取整）伤害，不递归触发，对炫纹无效，升级后费用减1（R6/R7）</summary>
 public class PoleMastery() : BattleMageCard(2, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -303,8 +335,9 @@ public class ArcticFeast() : BattleMageCard(0, CardType.Attack, CardRarity.Rare,
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // [R6 #34] 极冰盛宴：移除"每次伤害 20%/30% 概率眩晕"，
-        // 改为 7 次 3 点群体伤害结束后，对所有存活敌人施加 2 层虚弱与 2 层摧残。
-        for (int i = 0; i < 7; i++)
+        // 改为群体伤害结束后，对所有存活敌人施加 2 层虚弱与 2 层摧残。
+        // [R7 #2] 伤害次数由 7 次改为 1 次（仍为 3 点群体伤害 + 2 虚弱 + 2 摧残）
+        for (int i = 0; i < 1; i++)
         {
             var aliveTargets = CombatState!.Enemies.Where(e => e.IsAlive).ToList();
             if (aliveTargets.Count == 0)
@@ -317,7 +350,7 @@ public class ArcticFeast() : BattleMageCard(0, CardType.Attack, CardRarity.Rare,
                 .Execute(choiceContext);
         }
 
-        // [R6 #34] 7 次伤害结束后，对所有存活敌人施加 2 层虚弱（WeakPower）与 2 层摧残（DebilitatePower）
+        // [R6 #34] 伤害结束后，对所有存活敌人施加 2 层虚弱（WeakPower）与 2 层摧残（DebilitatePower）
         var survivors = CombatState!.Enemies.Where(e => e.IsAlive).ToList();
         if (survivors.Count > 0)
         {
@@ -343,6 +376,16 @@ public class AntiGravityDevice() : BattleMageCard(2, CardType.Skill, CardRarity.
 
         if (card != this)
             return;
+
+        // [R7 #1] 反重力装置：抽到自动打出时消耗 2 点能量。
+        // CardCmd.AutoPlay 内部固定 EnergySpent = 0（自动打出免费），因此这里显式扣除能量；
+        // 按当前能量取最小值，避免能量不足时出现负能量。手动打出时仍走卡牌自身的 2/1 费。
+        decimal currentEnergy = Owner.PlayerCombatState?.Energy ?? 0m;
+        decimal energyCost = Math.Min(2m, currentEnergy);
+        if (energyCost > 0m)
+        {
+            await PlayerCmd.LoseEnergy(energyCost, Owner);
+        }
 
         await CardCmd.AutoPlay(choiceContext, this, null);
     }

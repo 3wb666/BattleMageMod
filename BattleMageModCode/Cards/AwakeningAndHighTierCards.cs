@@ -17,7 +17,7 @@ using BattleMageMod.BattleMageModCode.Services;
 
 namespace BattleMageMod.BattleMageModCode.Cards;
 
-/// <summary>U-01 流星闪影击：对敌人造成5/7次2点伤害，每击中一次自动打出1个最早生成的炫纹（R6）</summary>
+/// <summary>U-01 流星闪影击：对敌人造成5/6次2点伤害，每击中一次自动打出1个最早生成的炫纹（R6/R7）</summary>
 public class MeteorDash() : BattleMageCard(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -29,7 +29,8 @@ public class MeteorDash() : BattleMageCard(2, CardType.Attack, CardRarity.Uncomm
         ArgumentNullException.ThrowIfNull(cardPlay.Target, nameof(cardPlay.Target));
 
         // [R6 #8] U-01 流星闪影击：攻击次数由 7/9 改为 5/7
-        int hits = IsUpgraded ? 7 : 5;
+        // [R7 #4] U-01 流星闪影击：攻击次数由 5/7 改为 5/6
+        int hits = IsUpgraded ? 6 : 5;
         for (int i = 0; i < hits; i++)
         {
             if (!cardPlay.Target.IsAlive)
@@ -50,12 +51,13 @@ public class MeteorDash() : BattleMageCard(2, CardType.Attack, CardRarity.Uncomm
     }
 }
 
-/// <summary>U-02 强袭流星打：对所有敌人造成20点伤害，本回合每击中敌人一次，伤害增加20%/40%（R6）</summary>
+/// <summary>U-02 强袭流星打：对所有敌人造成8点伤害，本回合每击中敌人一次，伤害增加20%/40%（R6/R7）</summary>
 public class MeteorAssault() : BattleMageCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         // [R6 #7] U-02 强袭流星打：基础伤害 15 → 20
-        [new DamageVar(20m, ValueProp.Move)];
+        // [R7 #5] U-02 强袭流星打：基础伤害由 20 改为 8
+        [new DamageVar(8m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

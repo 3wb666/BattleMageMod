@@ -68,7 +68,8 @@ public class ChaserEnergy() : BattleMageTokenCard(0, CardType.Skill, CardRarity.
 public class DisregardAll() : BattleMageTokenCard(-2, CardType.Status, CardRarity.Token, TargetType.Self)
 {
     // [R6 #14] T-06 不顾一切：状态牌且不可打出（-2 费）
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
+    // [R7 #9] T-06 不顾一切：增加保留词条
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable, CardKeyword.Retain];
 
     protected override Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

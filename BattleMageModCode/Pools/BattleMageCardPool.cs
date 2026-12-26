@@ -48,6 +48,7 @@ public class BattleMageCardPool : CardPoolModel
                         ModelDb.Card<ChaserBurn>(),              // C-23 炫纹燃烧
                         ModelDb.Card<ChaserCombo>(),             // C-24 炫纹连击
                         ModelDb.Card<ChaserSustain>(),           // C-25 炫纹续航
+                        ModelDb.Card<ExtraCombo>(),               // C-26 额外连击
 
             // 罕见（4）
             ModelDb.Card<MeteorDash>(),
@@ -72,6 +73,7 @@ public class BattleMageCardPool : CardPoolModel
             ModelDb.Card<AbyssGrind>(),             // U-19 刷深渊
                         ModelDb.Card<ChaserCorrosion>(),         // U-21 炫纹腐蚀
                         ModelDb.Card<BattleForesight>(),         // U-22 战斗预知
+                        ModelDb.Card<ChaserFocus>(),              // U-23 炫纹集中
 
             // 稀有（2）
             ModelDb.Card<ChaserConvergence>(),
@@ -86,7 +88,8 @@ public class BattleMageCardPool : CardPoolModel
             ModelDb.Card<ApostleIncarnation>(),     // R-04 使徒化身
             ModelDb.Card<ResurrectionCoin>(),       // R-11 复活币
                         ModelDb.Card<ChargeUp>(),                // R-12 蓄力
-                        ModelDb.Card<StrengthFrenzy>(),          // R-13 力量狂暴
+                        ModelDb.Card<StrengthFrenzy>(),          // R-12 力量狂暴
+                        ModelDb.Card<ElementalFrenzy>(),          // R-13 属性狂暴（R7 新增）
 
         ];
     }
