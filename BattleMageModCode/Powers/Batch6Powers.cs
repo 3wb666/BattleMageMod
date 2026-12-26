@@ -69,9 +69,6 @@ public class ChaserBurnStackPower : BattleMagePower
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    // [R7 #11] 记录是否已经历过一次持有者回合开始，用于实现“下回合开始才触发”
-    private bool _armed;
-
     public override async Task BeforeSideTurnStart(
         PlayerChoiceContext choiceContext,
         CombatSide side,
@@ -80,15 +77,11 @@ public class ChaserBurnStackPower : BattleMagePower
     {
         await base.BeforeSideTurnStart(choiceContext, side, participants, combatState);
 
-        if (side != Owner.Side || !Owner.IsAlive)
+        // [R7 修正] 移除 _armed 延迟标记，保证玩家回合施加后于紧接着的敌方回合开始立即结算伤害并移除
+        // Owner 是灼烧的持有者（敌人）：其回合开始时 side == Owner.Side，
+        // 因此玩家本回合挂上的灼烧会在紧接着的下一个敌方回合开始时立刻炸血并移除该 BUFF。
+        if (side != Owner.Side || Amount <= 0m || !Owner.IsAlive)
             return;
-
-        // [R7 #11] 施加后紧接着的这一次持有者回合开始不触发，下一次（目标的下回合）才触发灼烧
-        if (!_armed)
-        {
-            _armed = true;
-            return;
-        }
 
         await CreatureCmd.Damage(
             choiceContext,

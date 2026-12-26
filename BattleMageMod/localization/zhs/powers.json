@@ -6,7 +6,7 @@
   "BATTLEMAGEMOD_BELLATRIX_FORM_POWER.title": "贝亚娜斗神",
   "BATTLEMAGEMOD_BELLATRIX_FORM_POWER.description": "最大能量增加{Amount}点。每回合开始时额外抽1张牌。",
   "BATTLEMAGEMOD_BATTLE_WILL_POWER.title": "斗神意志",
-  "BATTLEMAGEMOD_BATTLE_WILL_POWER.description": "每击中敌人3次，获得{Amount}点临时[gold]力量[/gold]、[gold]敏捷[/gold]与[gold]集中[/gold]（下回合结束时消失）。升级后每击中敌人6次抽1张牌。",
+  "BATTLEMAGEMOD_BATTLE_WILL_POWER.description": "每击中敌人3次，获得{Amount}点临时[gold]力量[/gold]、[gold]敏捷[/gold]与[gold]集中[/gold]（下回合开始时消失）。升级后每击中敌人6次抽1张牌。",
   "BATTLEMAGEMOD_DRAGON_FANG_BUFF_POWER.title": "龙花霸",
   "BATTLEMAGEMOD_DRAGON_FANG_BUFF_POWER.description": "下一张天击、落花掌或碎霸费用减1（触发后消耗1层）。",
   "BATTLEMAGEMOD_MAGIC_BOOK_POWER.title": "远古魔法书",
@@ -74,5 +74,5 @@
   "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.title": "属性狂暴",
   "BATTLEMAGEMOD_ELEMENTAL_FRENZY_POWER.description": "使之后所有[gold]炫纹[/gold]打出时附加额外效果。",
   "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.title": "灼烧",
-  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.description": "持有者下回合开始时受到{Amount}点伤害后消耗该状态。"
+  "BATTLEMAGEMOD_CHASER_BURN_STACK_POWER.description": "持有者在下一个回合开始时受到{Amount}点伤害后消耗该状态。"
 }

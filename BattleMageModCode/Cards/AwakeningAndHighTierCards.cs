@@ -200,10 +200,11 @@ protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay
     }
 }
 
-/// <summary>T-02 天地碎霸（衍生）：保留，消耗。对所有敌人造成5/8点伤害并施加3层摧残</summary>
+/// <summary>T-02 天地碎霸（衍生）：保留，消耗。对所有敌人造成5点伤害并施加3/4层摧残</summary>
 public class QuasarExplosion() : BattleMageTokenCard(1, CardType.Attack, CardRarity.Token, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
+        // [R7 T-02] 天地碎霸：按蓝图移除伤害升级（固定 5），升级改为摧残 3 → 4 层
         [new DamageVar(5m, ValueProp.Move)];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
@@ -219,20 +220,23 @@ public class QuasarExplosion() : BattleMageTokenCard(1, CardType.Attack, CardRar
         var aliveTargets = CombatState!.Enemies.Where(e => e.IsAlive).ToList();
         if (aliveTargets.Count > 0)
         {
-            await PowerCmd.Apply<DebilitatePower>(choiceContext, aliveTargets, 3m, Owner.Creature, this);
+            // [R7 T-02] 天地碎霸：按蓝图移除伤害升级（固定 5），升级改为摧残 3 → 4 层
+            decimal debilitateAmount = IsUpgraded ? 4m : 3m;
+            await PowerCmd.Apply<DebilitatePower>(choiceContext, aliveTargets, debilitateAmount, Owner.Creature, this);
         }
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        // [R7 T-02] 天地碎霸：升级不再提升伤害（固定 5 点），升级效果体现在摧残层数 3 → 4
     }
 }
 
-/// <summary>T-03 苍天击（衍生）：保留。对单体敌人造成3/4点伤害3次，生成1个光属性炫纹</summary>
+/// <summary>T-03 苍天击（衍生）：保留。对单体敌人造成3点伤害3/4次，生成1个光属性炫纹</summary>
 public class AzureSkyAssault() : BattleMageTokenCard(1, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
+        // [R7 T-03] 苍天击：按蓝图移除伤害升级（固定 3），升级改为攻击次数 3 → 4 次
         [new DamageVar(3m, ValueProp.Move)];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
@@ -241,8 +245,11 @@ public class AzureSkyAssault() : BattleMageTokenCard(1, CardType.Attack, CardRar
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target, nameof(cardPlay.Target));
 
+        // [R7 T-03] 苍天击：按蓝图移除伤害升级（固定 3），升级改为攻击次数 3 → 4 次
+        int hits = IsUpgraded ? 4 : 3;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .WithHitCount(3)
+            .WithHitCount(hits)
             .FromCard(this, cardPlay)
             .Targeting(cardPlay.Target)
             .WithHitFx("vfx/vfx_attack_slash")
@@ -253,6 +260,6 @@ public class AzureSkyAssault() : BattleMageTokenCard(1, CardType.Attack, CardRar
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
+        // [R7 T-03] 苍天击：升级不再提升伤害（固定 3 点），升级效果体现在攻击次数 3 → 4
     }
 }

@@ -94,18 +94,17 @@ public class BellatrixFormPower : BattleMagePower
         }
     }
 }
-/// <summary>斗神意志：每击中3次获得临时力量、敏捷与集中，下回合结束时消失</summary>
+/// <summary>斗神意志：每击中3次获得临时力量、敏捷与集中，下回合开始时消失</summary>
 public class BattleWillPower : BattleMagePower
 {
     // [Fix] 分别追踪力量 / 敏捷 / 集中的剩余待扣额度：
     // 某项属性若被外部效果（如《炫纹强压》清空集中）提前消耗，对应额度要同步抵扣，
-    // 否则回合结束时按原始 bonus 无条件扣除，会把属性扣成负数或误扣后续新获得的属性。
+    // 否则下个回合开始时按原始 bonus 无条件扣除，会把属性扣成负数或误扣后续新获得的属性。
     private sealed class TempStatBatch(int bonus)
     {
         public int StrengthBonus { get; set; } = bonus;
         public int DexterityBonus { get; set; } = bonus;
         public int FocusBonus { get; set; } = bonus;
-        public bool NextPlayerTurnStarted { get; set; }
     }
 
     private int _hitCounter;
@@ -187,43 +186,29 @@ public class BattleWillPower : BattleMagePower
         }
     }
 
-    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+        public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
         await base.AfterPlayerTurnStart(choiceContext, player);
         if (player.Creature != Owner)
             return;
 
-        // A batch created during the current turn must survive this turn's end.
-        // It becomes eligible to expire only after the following player turn starts.
-        foreach (TempStatBatch batch in _activeBatches)
-        {
-            batch.NextPlayerTurnStarted = true;
-        }
-    }
-
-    public override async Task AfterSideTurnEndLate(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        await base.AfterSideTurnEndLate(choiceContext, side, participants);
-        if (side != Owner.Side || _activeBatches.Count == 0)
+        // [R7 T-01] 按蓝图对齐：临时属性改为下个玩家回合开始时统一回收。
+        // 原实现把扣除放在回合结束时（AfterSideTurnEndLate），临时力量/敏捷/集中会多持续一个回合；
+        // 现在改为：某回合打出的批次，在紧接着的下一个玩家回合开始时一次性扣除。
+        if (_activeBatches.Count == 0)
             return;
 
-        // [Fix] 三项属性分别累计到期额度：集中可能已被《炫纹强压》等外部效果提前消耗
+        // [R7 T-01] 三项属性分别累计到期额度：集中可能已被《炫纹强压》等外部效果提前消耗
         int expiredStrength = 0;
         int expiredDexterity = 0;
         int expiredFocus = 0;
-        for (int i = _activeBatches.Count - 1; i >= 0; i--)
+        foreach (TempStatBatch batch in _activeBatches)
         {
-            if (_activeBatches[i].NextPlayerTurnStarted)
-            {
-                expiredStrength += _activeBatches[i].StrengthBonus;
-                expiredDexterity += _activeBatches[i].DexterityBonus;
-                expiredFocus += _activeBatches[i].FocusBonus;
-                _activeBatches.RemoveAt(i);
-            }
+            expiredStrength += batch.StrengthBonus;
+            expiredDexterity += batch.DexterityBonus;
+            expiredFocus += batch.FocusBonus;
         }
+        _activeBatches.Clear();
 
         // 扣除前先核对玩家当前实际持有的层数，避免把属性扣成负数
         if (expiredStrength > 0)
