@@ -1,273 +1,345 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
+using System.Text.Json;
 using Godot;
+using FileAccess = Godot.FileAccess;
 
 namespace BattleMageMod.BattleMageModCode.Presentation;
 
+/// <summary>
+/// [R7 #VIS-1] 皮肤切换：Godot 4 图集表现层。
+/// 元数据一律用 <see cref="FileAccess"/> 读取 res://skins/&lt;skin&gt;/&lt;form&gt;/atlas_meta.json，
+/// 图集页一律用 <see cref="ResourceLoader"/> 加载并以 CacheMode.Ignore 载入（不写入资源缓存），
+/// 保证释放 SpriteFrames 后显存可被回收，满足"常驻显存 ≤ 2 套"的要求。
+/// </summary>
 internal static class SpriteBank
 {
-	private sealed class ActionSpec
+	// [R7 #VIS-1] 皮肤配色（Mod 设置项下拉的三个可选项）
+	internal const string SkinColor01 = "color01";
+
+	internal const string SkinColor02 = "color02";
+
+	internal const string SkinColor06 = "color06";
+
+	internal static readonly string[] AvailableSkins = { SkinColor01, SkinColor02, SkinColor06 };
+
+	// [R7 #VIS-2] 两级按需加载的形态目录
+	internal const string FormNormal = "normal";
+
+	internal const string FormAwakened = "awakened";
+
+	internal const string FormIntro = "intro";
+
+	// [R7 #VIS-3] 图集动作名（19A_xxx）
+	internal const string AnimIdle = "19A_000";
+
+	internal const string AnimIntro = "19A_001";
+
+	internal const string AnimApostle = "19A_026";
+
+	internal const string AnimGuard = "19A_040";
+
+	internal const string AnimHurtA = "19A_060";
+
+	internal const string AnimHurtB = "19A_061";
+
+	internal const string AnimDie = "19A_082";
+
+	internal const string AnimAttackA = "19A_200";
+
+	internal const string AnimAttackB = "19A_210";
+
+	internal const string AnimCast = "19A_220";
+
+	internal const string AnimMeteorAssault = "19A_320";
+
+	internal const string AnimChaser = "19A_330";
+
+	internal const string AnimSky = "19A_340";
+
+	internal const string AnimBellatrix = "19A_500";
+
+	internal const string AnimCastBurst = "19A_501";
+
+	internal const string AnimSpin = "19A_520";
+
+	internal const string AnimPress = "19A_530";
+
+	internal const string AnimDoubleHammer = "19A_530_1";
+
+	internal const string AnimMeteorStrike = "19A_540";
+
+	internal const string AnimShatter = "19A_550";
+
+	internal const string AnimLash = "19A_570";
+
+	// [R7 #VIS-4] 贝亚娜变身特效的触发帧（0 基索引的第 6 帧）
+	internal const int BellatrixEffectFrame = 5;
+
+	private static string _activeSkin = SkinColor01;
+
+	private static SpriteFrames? _normalFrames;
+
+	private static SpriteFrames? _awakenedFrames;
+
+	private static SpriteFrames? _introFrames;
+
+	private static Vector2 _anchorOffset = new Vector2(-305f, -420.66f);
+
+	private static bool _anchorResolved;
+
+	/// <summary>[R7 #VIS-1] 皮肤切换：切换配色后触发，战斗中的表现层据此重建帧集。</summary>
+	internal static event Action? SkinChanged;
+
+	internal static string ActiveSkin => _activeSkin;
+
+	/// <summary>[R7 #VIS-5] 显示偏移：直接取自 atlas_meta.json 的 offset_centered_false（Centered=false 语义）。</summary>
+	internal static Vector2 AnchorOffset => _anchorOffset;
+
+	internal static void Initialize(string skinId)
 	{
-		public string Name { get; }
-
-		public double BaseFps { get; }
-
-		public bool Loop { get; }
-
-		public bool IsIdle { get; }
-
-		public bool IsDie { get; }
-
-		public bool IsBigSkill { get; }
-
-		public bool TrimLastFrame { get; }
-
-		public bool Optional { get; }
-
-		public ActionSpec(string name, double baseFps, bool loop, bool isIdle = false, bool isDie = false, bool isBigSkill = false, bool trimLastFrame = false, bool optional = false)
-		{
-			Name = name;
-			BaseFps = baseFps;
-			Loop = loop;
-			IsIdle = isIdle;
-			IsDie = isDie;
-			IsBigSkill = isBigSkill;
-			TrimLastFrame = trimLastFrame;
-			Optional = optional;
-		}
+		_activeSkin = NormalizeSkin(skinId);
+		_anchorResolved = false;
+		ReleaseAll();
 	}
 
-	internal const string AnimIdle = "00_idle_loop";
-
-	internal const string AnimAttackA = "10_attack_a_thrust";
-
-	internal const string AnimAttackB = "11_attack_b_sweep";
-
-	internal const string AnimAttackPalm = "12_attack_palm_burst";
-
-	internal const string AnimCastChaser = "13_cast_chaser_summon";
-
-	internal const string AnimAttackArcCleave = "14_attack_arc_cleave";
-
-	internal const string AnimCastBurst = "15_cast_chaser_burst";
-
-	internal const string AnimJumpDive = "17_jump_attack_dive";
-
-	internal const string AnimJumpSlam = "18_jump_attack_slam";
-
-	internal const string AnimCrouchBlast = "21_crouch_attack_c";
-
-	internal const string AnimSpinSlash = "27_mp_spin_slash";
-
-	internal const string AnimSpinSlashVfx = "27_mp_spin_slash_vfx";
-
-	internal const string AnimThunderSpear = "28_mp_thunder_spear";
-
-	internal const string AnimChaserShot = "29_mp_chaser_shot";
-
-	internal const string AnimChaserShotVfx = "29_mp_chaser_shot_vfx";
-
-	internal const string AnimUpperArc = "30_skill_upper_arc";
-
-	internal const string AnimChaserNova = "31_mp_chaser_nova";
-
-	internal const string AnimChaserNovaVfx = "31_mp_chaser_nova_vfx";
-
-	internal const string AnimGuardStand = "40_guard_stand";
-
-	internal const string AnimHurtHit = "41_hurt_hit";
-
-	internal const string AnimDashForward = "50_dash_forward";
-
-	internal const string AnimJumpForward = "51_jump_forward";
-
-	internal const string AnimBackstep = "52_backstep_retreat";
-
-	internal const string AnimVaultForward = "53_vault_forward";
-
-	internal const string AnimVaultBackward = "54_vault_backward";
-
-	internal const string AnimDie = "die";
-
-	internal static readonly Vector2 AnchorOffset = new Vector2(-460f, -600f);
-
-	internal static readonly Vector2 MeteorPivotOffset = new Vector2(-258f, -110f);
-
-	private static readonly ActionSpec[] Specs = new ActionSpec[26]
+	internal static string NormalizeSkin(string skinId)
 	{
-		new ActionSpec("00_idle_loop", 10.5, loop: true, isIdle: true, isDie: false, isBigSkill: false, trimLastFrame: true),
-		new ActionSpec("10_attack_a_thrust", 16.0, loop: false),
-		new ActionSpec("11_attack_b_sweep", 16.0, loop: false),
-		new ActionSpec("12_attack_palm_burst", 16.0, loop: false),
-		new ActionSpec("13_cast_chaser_summon", 16.0, loop: false),
-		new ActionSpec("14_attack_arc_cleave", 16.0, loop: false),
-		new ActionSpec("15_cast_chaser_burst", 16.5, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("17_jump_attack_dive", 10.2, loop: false, isIdle: false, isDie: false, isBigSkill: true),
-		new ActionSpec("18_jump_attack_slam", 10.2, loop: false, isIdle: false, isDie: false, isBigSkill: true),
-		new ActionSpec("21_crouch_attack_c", 10.2, loop: false, isIdle: false, isDie: false, isBigSkill: true),
-		new ActionSpec("27_mp_spin_slash", 15.7, loop: false, isIdle: false, isDie: false, isBigSkill: true),
-		new ActionSpec("27_mp_spin_slash_vfx", 15.7, loop: false, isIdle: false, isDie: false, isBigSkill: true, trimLastFrame: false, optional: true),
-		new ActionSpec("28_mp_thunder_spear", 15.7, loop: false, isIdle: false, isDie: false, isBigSkill: true),
-		new ActionSpec("29_mp_chaser_shot", 17.5, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("29_mp_chaser_shot_vfx", 22.0, loop: true, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("30_skill_upper_arc", 15.7, loop: false),
-		new ActionSpec("31_mp_chaser_nova", 16.5, loop: false, isIdle: false, isDie: false, isBigSkill: true, trimLastFrame: false, optional: true),
-		new ActionSpec("31_mp_chaser_nova_vfx", 16.5, loop: false, isIdle: false, isDie: false, isBigSkill: true, trimLastFrame: false, optional: true),
-		new ActionSpec("40_guard_stand", 16.0, loop: false),
-		new ActionSpec("41_hurt_hit", 14.5, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("50_dash_forward", 20.0, loop: true, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("51_jump_forward", 36.0, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("52_backstep_retreat", 28.0, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("53_vault_forward", 44.0, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("54_vault_backward", 35.0, loop: false, isIdle: false, isDie: false, isBigSkill: false, trimLastFrame: false, optional: true),
-		new ActionSpec("die", 15.5, loop: false, isIdle: false, isDie: true)
-	};
-
-	private static string _framesRoot;
-
-	private static ModConfig _config;
-
-	private static Task<Dictionary<string, List<Image>>> _preloadTask;
-
-	private static SpriteFrames _cachedFrames;
-
-	internal static void StartPreload(string modDir, ModConfig config)
-	{
-		_framesRoot = Path.Combine(modDir, "frames");
-		_config = config;
-		if (!Directory.Exists(_framesRoot))
+		if (string.IsNullOrWhiteSpace(skinId))
 		{
-			GD.PrintErr("[BattleMageMod] 找不到素材目录: " + _framesRoot);
+			return SkinColor01;
+		}
+		string trimmed = skinId.Trim().ToLowerInvariant();
+		string[] skins = AvailableSkins;
+		for (int i = 0; i < skins.Length; i++)
+		{
+			if (skins[i] == trimmed)
+			{
+				return trimmed;
+			}
+		}
+		return SkinColor01;
+	}
+
+	/// <summary>[R7 #VIS-2] 两级按需加载：normal/ 常驻。</summary>
+	internal static SpriteFrames? GetNormalFrames()
+	{
+		if (IsAlive(_normalFrames))
+		{
+			return _normalFrames;
+		}
+		_normalFrames = LoadSet(_activeSkin, FormNormal);
+		return IsAlive(_normalFrames) ? _normalFrames : null;
+	}
+
+	/// <summary>[R7 #VIS-2] 两级按需加载：awakened/ 仅在《使徒化身》触发时载入。</summary>
+	internal static SpriteFrames? GetAwakenedFrames()
+	{
+		if (IsAlive(_awakenedFrames))
+		{
+			return _awakenedFrames;
+		}
+		_awakenedFrames = LoadSet(_activeSkin, FormAwakened);
+		return IsAlive(_awakenedFrames) ? _awakenedFrames : null;
+	}
+
+	/// <summary>[R7 #VIS-2] 两级按需加载：intro/ 仅 color01 提供，战斗开始时按需播放一次。</summary>
+	internal static SpriteFrames? GetIntroFrames()
+	{
+		if (_activeSkin != SkinColor01)
+		{
+			return null;
+		}
+		if (IsAlive(_introFrames))
+		{
+			return _introFrames;
+		}
+		_introFrames = LoadSet(_activeSkin, FormIntro);
+		return IsAlive(_introFrames) ? _introFrames : null;
+	}
+
+	/// <summary>[R7 #VIS-2] 两级按需加载：解除变身或战斗结束时释放 awakened/，显存回到 1 套。</summary>
+	internal static void ReleaseAwakened()
+	{
+		DisposeFrames(ref _awakenedFrames);
+	}
+
+	internal static void ReleaseIntro()
+	{
+		DisposeFrames(ref _introFrames);
+	}
+
+	internal static void ReleaseAll()
+	{
+		DisposeFrames(ref _awakenedFrames);
+		DisposeFrames(ref _introFrames);
+		DisposeFrames(ref _normalFrames);
+	}
+
+	/// <summary>[R7 #VIS-1] 皮肤切换：切换配色后立即释放旧皮肤缓存并加载新皮肤，确保运行中永不驻留两套 normal/。</summary>
+	internal static void SwitchSkin(string skinId)
+	{
+		string next = NormalizeSkin(skinId);
+		if (next == _activeSkin)
+		{
 			return;
 		}
-		_preloadTask = Task.Run(() => DecodeAllImages(_framesRoot));
+		_activeSkin = next;
+		_anchorResolved = false;
+		ReleaseAll();
+		GD.Print("[BattleMageMod] 皮肤切换: " + next);
+		SkinChanged?.Invoke();
 	}
 
-	private static Dictionary<string, List<Image>> DecodeAllImages(string framesRoot)
+	private static void DisposeFrames(ref SpriteFrames? frames)
 	{
-		Dictionary<string, List<Image>> dictionary = new Dictionary<string, List<Image>>(StringComparer.Ordinal);
-		int num = 0;
-		ActionSpec[] specs = Specs;
-		foreach (ActionSpec actionSpec in specs)
+		if (frames == null)
 		{
-			string text = Path.Combine(framesRoot, actionSpec.Name);
-			if (!Directory.Exists(text))
-			{
-				if (!actionSpec.Optional)
-				{
-					GD.PrintErr("[BattleMageMod] 缺少动作目录: " + text);
-				}
-				continue;
-			}
-			string[] files = Directory.GetFiles(text, "*.png");
-			Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-			int num2 = files.Length;
-			if (actionSpec.TrimLastFrame && num2 > 1)
-			{
-				num2--;
-			}
-			List<Image> list = new List<Image>(num2);
-			for (int j = 0; j < num2; j++)
-			{
-				try
-				{
-					Image val = Image.LoadFromFile(files[j]);
-					if (val != null && !val.IsEmpty())
-					{
-						list.Add(val);
-						num++;
-					}
-				}
-				catch (Exception ex)
-				{
-					GD.PrintErr("[BattleMageMod] 加载帧失败 " + files[j] + ": " + ex.Message);
-				}
-			}
-			if (list.Count > 0)
-			{
-				dictionary[actionSpec.Name] = list;
-			}
+			return;
 		}
-		GD.Print($"[BattleMageMod] 后台预解码完成: {dictionary.Count} 组动作, 共 {num} 帧");
-		return dictionary;
+		if (GodotObject.IsInstanceValid(frames))
+		{
+			frames.Dispose();
+		}
+		frames = null;
 	}
 
-	internal static SpriteFrames GetOrBuildSpriteFrames()
+	private static bool IsAlive(SpriteFrames? frames) => frames != null && GodotObject.IsInstanceValid(frames);
+
+	/// <summary>
+	/// [R7 #VIS-6] 图集解析：读取 atlas_meta.json，构建 AtlasTexture + SpriteFrames。
+	/// 每帧：Atlas = sheets[frame.sheet].file，Region = region[4]，Margin = margin[4]（精确还原至 760×555 虚拟画布）。
+	/// 动画帧率与循环直接取自 meta 的 target_fps / loop。
+	/// </summary>
+	private static SpriteFrames? LoadSet(string skin, string form)
 	{
-		if (_cachedFrames != null && GodotObject.IsInstanceValid(_cachedFrames))
-		{
-			return _cachedFrames;
-		}
-		Dictionary<string, List<Image>> dictionary = null;
+		string basePath = "res://skins/" + skin + "/" + form;
+		string metaPath = basePath + "/atlas_meta.json";
+		string json;
 		try
 		{
-			if (_preloadTask != null)
+			using FileAccess file = FileAccess.Open(metaPath, FileAccess.ModeFlags.Read);
+			if (file == null)
 			{
-				dictionary = _preloadTask.GetAwaiter().GetResult();
-				_preloadTask = null;
+				GD.PrintErr("[BattleMageMod] 缺少图集元数据: " + metaPath);
+				return null;
 			}
-			else if (!string.IsNullOrEmpty(_framesRoot) && Directory.Exists(_framesRoot))
-			{
-				dictionary = DecodeAllImages(_framesRoot);
-			}
+			json = file.GetAsText();
 		}
 		catch (Exception ex)
 		{
-			GD.PrintErr("[BattleMageMod] 构建 SpriteFrames 前等待预解码异常: " + ex);
+			GD.PrintErr("[BattleMageMod] 读取图集元数据失败 " + metaPath + ": " + ex.Message);
 			return null;
 		}
-		if (dictionary == null || dictionary.Count == 0)
+
+		try
 		{
-			GD.PrintErr("[BattleMageMod] 未加载到任何动作帧，放弃替换视觉。");
+			using JsonDocument document = JsonDocument.Parse(json);
+			JsonElement root = document.RootElement;
+
+			List<Texture2D> sheets = LoadSheets(basePath, root);
+			if (sheets.Count == 0)
+			{
+				GD.PrintErr("[BattleMageMod] 图集页加载失败: " + basePath);
+				return null;
+			}
+
+			// [R7 #VIS-5] 显示偏移：Centered=false 时使用 offset_centered_false。
+			if (!_anchorResolved && root.TryGetProperty("offset_centered_false", out JsonElement offsetFalse))
+			{
+				_anchorOffset = new Vector2((float)offsetFalse[0].GetDouble(), (float)offsetFalse[1].GetDouble());
+			}
+
+			SpriteFrames frames = new SpriteFrames();
+			if (frames.HasAnimation("default"))
+			{
+				frames.RemoveAnimation("default");
+			}
+
+			int animationCount = 0;
+			int frameCount = 0;
+			if (root.TryGetProperty("actions", out JsonElement actions))
+			{
+				foreach (JsonProperty action in actions.EnumerateObject())
+				{
+					StringName animName = new StringName(action.Name);
+					JsonElement anim = action.Value;
+					frames.AddAnimation(animName);
+					frames.SetAnimationLoop(animName, anim.TryGetProperty("loop", out JsonElement loop) && loop.GetBoolean());
+					frames.SetAnimationSpeed(animName, anim.TryGetProperty("target_fps", out JsonElement fps) ? fps.GetDouble() : 24.0);
+					if (!anim.TryGetProperty("frames", out JsonElement frameList))
+					{
+						continue;
+					}
+					foreach (JsonElement frame in frameList.EnumerateArray())
+					{
+						int sheetIndex = frame.GetProperty("sheet").GetInt32();
+						if (sheetIndex < 0 || sheetIndex >= sheets.Count)
+						{
+							continue;
+						}
+						JsonElement region = frame.GetProperty("region");
+						JsonElement margin = frame.GetProperty("margin");
+						AtlasTexture atlasTexture = new AtlasTexture
+						{
+							Atlas = sheets[sheetIndex],
+							Region = new Rect2((float)region[0].GetDouble(), (float)region[1].GetDouble(), (float)region[2].GetDouble(), (float)region[3].GetDouble()),
+							Margin = new Rect2((float)margin[0].GetDouble(), (float)margin[1].GetDouble(), (float)margin[2].GetDouble(), (float)margin[3].GetDouble())
+						};
+						frames.AddFrame(animName, atlasTexture, 1f, -1);
+						frameCount++;
+					}
+					animationCount++;
+				}
+			}
+
+			if (animationCount == 0)
+			{
+				frames.Dispose();
+				return null;
+			}
+			GD.Print($"[BattleMageMod] 图集就绪: {skin}/{form} 共 {animationCount} 组动作 {frameCount} 帧");
+			return frames;
+		}
+		catch (Exception ex)
+		{
+			GD.PrintErr("[BattleMageMod] 构建图集帧集失败 " + basePath + ": " + ex.Message);
 			return null;
 		}
-		SpriteFrames val = new SpriteFrames();
-		if (val.HasAnimation("default"))
+	}
+
+	private static List<Texture2D> LoadSheets(string basePath, JsonElement root)
+	{
+		List<Texture2D> sheets = new List<Texture2D>();
+		if (!root.TryGetProperty("sheets", out JsonElement sheetList))
 		{
-			val.RemoveAnimation("default");
+			return sheets;
 		}
-		ModConfig modConfig = _config ?? new ModConfig();
-		int num = 0;
-		ActionSpec[] specs = Specs;
-		foreach (ActionSpec actionSpec in specs)
+		foreach (JsonElement sheet in sheetList.EnumerateArray())
 		{
-			if (!dictionary.TryGetValue(actionSpec.Name, out var value) || value.Count == 0)
+			string fileName = sheet.GetProperty("file").GetString() ?? string.Empty;
+			if (string.IsNullOrEmpty(fileName))
 			{
 				continue;
 			}
-			StringName val2 = new StringName(actionSpec.Name);
-			val.AddAnimation(val2);
-			val.SetAnimationLoop(val2, actionSpec.Loop);
-			double num2;
-			if (actionSpec.IsIdle)
+			string path = basePath + "/" + fileName;
+			try
 			{
-				num2 = modConfig.IdleFps;
+				// [R7 #VIS-6] 图集页用 ResourceLoader 加载；CacheMode.Ignore 避免写入资源缓存，释放后显存可回收。
+				Texture2D texture = ResourceLoader.Load<Texture2D>(path, "", ResourceLoader.CacheMode.Ignore);
+				if (texture != null && GodotObject.IsInstanceValid(texture))
+				{
+					sheets.Add(texture);
+					continue;
+				}
+				GD.PrintErr("[BattleMageMod] 图集页加载失败: " + path);
 			}
-			else
+			catch (Exception ex)
 			{
-				num2 = (actionSpec.IsDie ? modConfig.DieFps : (actionSpec.BaseFps * (actionSpec.IsBigSkill ? modConfig.BigSkillFpsMultiplier : modConfig.ActionFpsMultiplier)));
+				GD.PrintErr("[BattleMageMod] 图集页加载异常 " + path + ": " + ex.Message);
 			}
-			val.SetAnimationSpeed(val2, num2);
-			foreach (Image item in value)
-			{
-				ImageTexture val3 = ImageTexture.CreateFromImage(item);
-				val.AddFrame(val2, val3, 1f, -1);
-			}
-			num++;
+			sheets.Add(null!);
 		}
-		dictionary.Clear();
-		if (num == 0)
-		{
-			return null;
-		}
-		_cachedFrames = val;
-		GD.Print($"[BattleMageMod] SpriteFrames 纹理构建完成: {num} 组动作已就绪");
-		return _cachedFrames;
-	}
-
-	static SpriteBank()
-	{
+		return sheets;
 	}
 }

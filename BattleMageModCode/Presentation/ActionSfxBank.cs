@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text;
 using Godot;
+using FileAccess = Godot.FileAccess;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Saves;
 
 namespace BattleMageMod.BattleMageModCode.Presentation;
 
+/// <summary>
+/// [R7 #VIS-15] 合规收口：sfx/ 音效统一改由 .pck + res:// 加载。
+/// 不再使用 System.IO，目录枚举用 Godot 的 DirAccess，音频一律用 ResourceLoader.Load&lt;AudioStream&gt;。
+/// </summary>
 internal static class ActionSfxBank
 {
 	private sealed class SfxDeck
@@ -58,7 +62,7 @@ internal static class ActionSfxBank
 					int index2 = num8;
 					int index = _bag[num8];
 					int num4 = _bag[0];
-					int num3 = (bag3[0] = index);
+					int num3 = (bag3[index] = index);
 					num3 = (bag2[index2] = num4);
 				}
 			}
@@ -75,22 +79,30 @@ internal static class ActionSfxBank
 
 	internal const string FallbackCast = "_cast";
 
-	internal const string SubSpinSlashVfx = "27_mp_spin_slash_vfx";
+	internal const string SfxRoot = "res://sfx";
 
-	internal const string SubChaserImpact = "29_mp_chaser_shot_impact";
-
-	internal const string SubNovaDetonate = "31_mp_chaser_nova_vfx";
-
-	internal static readonly string[] RecommendedFolders = new string[24]
+	// [R7 #VIS-3] 动作名改 19A_xxx：图集动作名与 sfx/ 目录槽位的对应关系。
+	// sfx/ 目录仍沿用旧槽位命名，此表负责把新动作名映射回音效槽位。
+	private static readonly Dictionary<string, string> AnimSfxSlots = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	{
-		"_attack", "_heavy", "_cast", "10_attack_a_thrust", "11_attack_b_sweep", "12_attack_palm_burst", "14_attack_arc_cleave", "13_cast_chaser_summon", "15_cast_chaser_burst", "17_jump_attack_dive",
-		"18_jump_attack_slam", "21_crouch_attack_c", "27_mp_spin_slash", "28_mp_thunder_spear", "29_mp_chaser_shot", "29_mp_chaser_shot_impact", "30_skill_upper_arc", "31_mp_chaser_nova", "31_mp_chaser_nova_vfx", "41_hurt_hit",
-		"50_dash_forward", "53_vault_forward", "52_backstep_retreat", "54_vault_backward"
+		["19A_026"] = "14_attack_arc_cleave",
+		["19A_200"] = "10_attack_a_thrust",
+		["19A_210"] = "11_attack_b_sweep",
+		["19A_220"] = "13_cast_chaser_summon",
+		["19A_320"] = "17_jump_attack_dive",
+		["19A_330"] = "29_mp_chaser_shot",
+		["19A_340"] = "30_skill_upper_arc",
+		["19A_500"] = "15_cast_chaser_burst",
+		["19A_501"] = "15_cast_chaser_burst",
+		["19A_520"] = "27_mp_spin_slash",
+		["19A_530"] = "21_crouch_attack_c",
+		["19A_530_1"] = "12_attack_palm_burst",
+		["19A_540"] = "28_mp_thunder_spear",
+		["19A_550"] = "31_mp_chaser_nova",
+		["19A_570"] = "14_attack_arc_cleave"
 	};
 
 	private const int PoolSize = 6;
-
-	private static string _sfxRoot;
 
 	private static bool _scannedOnce;
 
@@ -110,47 +122,42 @@ internal static class ActionSfxBank
 
 	private static string _lastPlayKey = string.Empty;
 
-	internal static void Initialize(string modDir)
+	internal static void Initialize()
 	{
-		_sfxRoot = Path.Combine(modDir, "sfx");
-		try
+		// [R7 #VIS-15] 合规收口：res:// 为只读虚拟文件系统，不再创建目录。
+		GD.Print("[BattleMageMod] 技能音效库改由 res:// 加载");
+	}
+
+	/// <summary>[R7 #VIS-3] 动作名改 19A_xxx：把图集动作名映射回 sfx/ 槽位名。</summary>
+	internal static string SfxSlotForAnim(string animName)
+	{
+		if (string.IsNullOrEmpty(animName))
 		{
-			Directory.CreateDirectory(_sfxRoot);
-			string[] recommendedFolders = RecommendedFolders;
-			foreach (string path in recommendedFolders)
-			{
-				Directory.CreateDirectory(Path.Combine(_sfxRoot, path));
-			}
+			return string.Empty;
 		}
-		catch (Exception ex)
-		{
-			GD.PrintErr("[BattleMageMod] 初始化 sfx/ 目录失败: " + ex.Message);
-		}
+		return AnimSfxSlots.TryGetValue(animName, out string slot) ? slot : string.Empty;
 	}
 
 	internal static void Refresh()
 	{
 		_scannedOnce = true;
-		if (string.IsNullOrEmpty(_sfxRoot) || !Directory.Exists(_sfxRoot))
-		{
-			return;
-		}
 		try
 		{
-			string[] directories = Directory.GetDirectories(_sfxRoot);
+			string[] directories = DirAccess.GetDirectoriesAt(SfxRoot);
+			Array.Sort(directories, StringComparer.OrdinalIgnoreCase);
 			HashSet<string> hashSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			int num = 0;
 			int num2 = 0;
 			string[] array = directories;
 			foreach (string text in array)
 			{
-				string fileName = Path.GetFileName(text);
+				string fileName = text;
 				if (string.IsNullOrEmpty(fileName) || fileName.StartsWith("."))
 				{
 					continue;
 				}
 				hashSet.Add(fileName);
-				List<string> list = EnumerateAudioFiles(text);
+				List<string> list = EnumerateAudioFiles(SfxRoot + "/" + fileName);
 				if (list.Count == 0)
 				{
 					_decks.Remove(fileName);
@@ -218,47 +225,63 @@ internal static class ActionSfxBank
 		}
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：目录枚举改用 Godot 的 DirAccess。</summary>
 	private static List<string> EnumerateAudioFiles(string dir)
 	{
 		List<string> list = new List<string>();
-		if (!Directory.Exists(dir))
+		string[] files;
+		try
+		{
+			files = DirAccess.GetFilesAt(dir);
+		}
+		catch
 		{
 			return list;
 		}
-		list.AddRange(Directory.GetFiles(dir, "*.wav"));
-		list.AddRange(Directory.GetFiles(dir, "*.ogg"));
-		list.AddRange(Directory.GetFiles(dir, "*.mp3"));
+		foreach (string file in files)
+		{
+			string lower = file.ToLowerInvariant();
+			if (lower.EndsWith(".wav") || lower.EndsWith(".ogg") || lower.EndsWith(".mp3"))
+			{
+				list.Add(dir + "/" + file);
+			}
+		}
 		list.Sort(StringComparer.OrdinalIgnoreCase);
 		return list;
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：变更签名改用 Godot 的 FileAccess.GetSha256（不再读文件元信息）。</summary>
 	private static string BuildSignature(List<string> files)
 	{
 		StringBuilder stringBuilder = new StringBuilder(128);
 		foreach (string file in files)
 		{
-			FileInfo fileInfo = new FileInfo(file);
-			stringBuilder.Append(fileInfo.Name).Append(':').Append(fileInfo.Length)
-				.Append(':')
-				.Append(fileInfo.LastWriteTimeUtc.Ticks)
-				.Append(',');
+			string name = file.Substring(file.LastIndexOf('/') + 1);
+			stringBuilder.Append(name).Append(':');
+			try
+			{
+				stringBuilder.Append(FileAccess.GetSha256(file));
+			}
+			catch
+			{
+				stringBuilder.Append('0');
+			}
+			stringBuilder.Append(',');
 		}
 		return stringBuilder.ToString();
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：音频统一用 ResourceLoader 加载。</summary>
 	private static AudioStream TryLoadAudio(string path)
 	{
 		try
 		{
-			switch (Path.GetExtension(path).ToLowerInvariant())
+			if (!ResourceLoader.Exists(path))
 			{
-			case ".wav":
-				return AudioStreamWav.LoadFromFile(path, null);
-			case ".ogg":
-				return AudioStreamOggVorbis.LoadFromFile(path);
-			case ".mp3":
-				return AudioStreamMP3.LoadFromFile(path);
+				return null;
 			}
+			AudioStream stream = ResourceLoader.Load<AudioStream>(path);
+			return stream != null && GodotObject.IsInstanceValid(stream) ? stream : null;
 		}
 		catch (Exception ex)
 		{
@@ -375,6 +398,12 @@ internal static class ActionSfxBank
 			return false;
 		}
 		EnsureScanned();
+		// [R7 #VIS-3] 动作名改 19A_xxx：先按新动作名找音效槽位，再回落到原名。
+		string slot = SfxSlotForAnim(animName);
+		if (!string.IsNullOrEmpty(slot) && TryPlayKeyInternal(slot, volumeScale))
+		{
+			return true;
+		}
 		if (TryPlayKeyInternal(animName, volumeScale))
 		{
 			return true;
@@ -401,7 +430,17 @@ internal static class ActionSfxBank
 			return false;
 		}
 		EnsureScanned();
-		return TryPlayKeyInternal(key, volumeScale);
+		if (TryPlayKeyInternal(key, volumeScale))
+		{
+			return true;
+		}
+		// [R7 #VIS-3] 动作名改 19A_xxx：新动作名同样映射回音效槽位。
+		string slot = SfxSlotForAnim(key);
+		if (!string.IsNullOrEmpty(slot) && !string.Equals(slot, key, StringComparison.OrdinalIgnoreCase))
+		{
+			return TryPlayKeyInternal(slot, volumeScale);
+		}
+		return false;
 	}
 
 	private static bool TryPlayKeyInternal(string key, float volumeScale)

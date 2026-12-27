@@ -10,13 +10,13 @@ internal static class BattleMageAnim
 
 	private static readonly StringName MetaFallen = new StringName("bm_fallen");
 
-	private static readonly ActionDeck AttackDeck = new ActionDeck("10_attack_a_thrust", "11_attack_b_sweep", "12_attack_palm_burst", "29_mp_chaser_shot", "30_skill_upper_arc");
+	private static readonly ActionDeck AttackDeck = new ActionDeck("19A_200", "19A_210", "19A_330");
 
-	private static readonly ActionDeck MultiHitAttackDeck = new ActionDeck("10_attack_a_thrust", "11_attack_b_sweep", "12_attack_palm_burst", "30_skill_upper_arc");
+	private static readonly ActionDeck MultiHitAttackDeck = new ActionDeck("19A_200", "19A_210");
 
-	private static readonly ActionDeck HeavyAttackDeck = new ActionDeck("17_jump_attack_dive", "18_jump_attack_slam", "21_crouch_attack_c", "28_mp_thunder_spear", "31_mp_chaser_nova");
+	private static readonly ActionDeck HeavyAttackDeck = new ActionDeck("19A_320", "19A_540", "19A_550");
 
-	private static readonly ActionDeck CastDeck = new ActionDeck("13_cast_chaser_summon", "15_cast_chaser_burst");
+	private static readonly ActionDeck CastDeck = new ActionDeck("19A_220", "19A_501");
 
 	internal static long LastCastTriggerMs { get; private set; }
 
@@ -62,10 +62,12 @@ internal static class BattleMageAnim
 		{
 			return;
 		}
+		// [R7 #VIS-2] 两级按需加载：开场动画被打断时切回 normal/ 帧集。
+		VisualFormController.EnsureNormalFrames(sprite);
 		SpriteFrames spriteFrames = sprite.SpriteFrames;
-		if (spriteFrames != null && spriteFrames.HasAnimation("00_idle_loop"))
+		if (spriteFrames != null && spriteFrames.HasAnimation("19A_000"))
 		{
-			StringName val = new StringName("00_idle_loop");
+			StringName val = new StringName("19A_000");
 			if (!(sprite.Animation == val) || !sprite.IsPlaying())
 			{
 				sprite.Play(val, 1f, false);
@@ -82,6 +84,8 @@ internal static class BattleMageAnim
 	{
 		if (sprite != null && GodotObject.IsInstanceValid(sprite) && !IsFallen(sprite))
 		{
+			// [R7 #VIS-2] 两级按需加载：出牌或受击时立即中断开场动画。
+			VisualFormController.EnsureNormalFrames(sprite);
 			SpriteFrames spriteFrames = sprite.SpriteFrames;
 			if (spriteFrames == null || string.IsNullOrEmpty(animName) || !spriteFrames.HasAnimation(animName))
 			{
@@ -106,11 +110,11 @@ internal static class BattleMageAnim
 			return;
 		}
 		SpriteFrames spriteFrames = sprite.SpriteFrames;
-		if (spriteFrames != null && spriteFrames.HasAnimation("die"))
+		if (spriteFrames != null && spriteFrames.HasAnimation("19A_082"))
 		{
 			bool flag = IsFallen(sprite);
 			((GodotObject)sprite).SetMeta(MetaFallen, true);
-			StringName val = new StringName("die");
+			StringName val = new StringName("19A_082");
 			CombatMotionController.SnapHomeImmediate(sprite);
 			if (instant)
 			{
@@ -131,11 +135,11 @@ internal static class BattleMageAnim
 	internal static float GetDeathDuration(AnimatedSprite2D sprite)
 	{
 		SpriteFrames val = ((sprite != null) ? sprite.SpriteFrames : null);
-		if (val == null || !val.HasAnimation("die"))
+		if (val == null || !val.HasAnimation("19A_082"))
 		{
 			return 0.85f;
 		}
-		StringName val2 = new StringName("die");
+		StringName val2 = new StringName("19A_082");
 		double animationSpeed = val.GetAnimationSpeed(val2);
 		int frameCount = val.GetFrameCount(val2);
 		return Mathf.Clamp((animationSpeed > 0.01) ? ((float)((double)frameCount / animationSpeed)) : 0.85f, 0.35f, 3f);

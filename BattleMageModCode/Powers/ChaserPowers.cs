@@ -1,3 +1,4 @@
+using BattleMageMod.BattleMageModCode.Presentation;
 using BattleMageMod.BattleMageModCode.Services;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -71,7 +72,16 @@ public class BellatrixFormPower : BattleMagePower
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
         _drawPerTurn++;
+        // [R7 #VIS-12] 三态互斥：变身贝亚娜生效时播放 19A_500，第 6 帧由表现层激活特效。
+        VisualFormController.NotifyFormChanged(Owner);
         return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        // [R7 #VIS-12] 三态互斥：变身解除时关闭全部特效并回到普通形态。
+        VisualFormController.NotifyFormChanged(oldOwner);
+        return base.AfterRemoved(oldOwner);
     }
 
     public override decimal ModifyMaxEnergy(Player player, decimal amount)

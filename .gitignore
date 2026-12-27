@@ -20,3 +20,8 @@ obj/
 # Windows 与网盘残留文件
 desktop.ini
 Thumbs.db
+# Ignore local image assets
+*.png
+*.jpg
+*.jpeg
+*.webp

@@ -307,7 +307,7 @@ public static class CharSelectBgPatch
 
                         int nextIdx = (Entry.Config.CharSelectBgIndex + 1) % latestStyles.Count;
                         Entry.Config.CharSelectBgIndex = nextIdx;
-                        Entry.Config.Save(Entry.ModDir);
+                        Entry.Config.Save();
 
                         if (GodotObject.IsInstanceValid(bgContainer))
                         {

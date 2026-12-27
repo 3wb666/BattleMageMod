@@ -88,9 +88,9 @@ internal static class CombatMotionController
 		public int Generation { get; set; }
 	}
 
-	private static readonly ActionDeck GroundApproachDeck = new ActionDeck("50_dash_forward", "53_vault_forward");
+	private static readonly ActionDeck GroundApproachDeck = new ActionDeck("19A_200", "19A_210");
 
-	private static readonly ActionDeck RetreatDeck = new ActionDeck("52_backstep_retreat", "54_vault_backward");
+	private static readonly ActionDeck RetreatDeck = new ActionDeck("19A_210", "19A_200");
 
 	private static readonly Dictionary<ulong, MotionSession> Sessions = new Dictionary<ulong, MotionSession>();
 
@@ -241,32 +241,32 @@ internal static class CombatMotionController
 
 	private static bool IsDirectAerialDiveAnim(string animName)
 	{
-		return string.Equals(animName, "17_jump_attack_dive", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_320", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsOverheadTeleportSlamAnim(string animName)
 	{
-		return string.Equals(animName, "18_jump_attack_slam", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_540", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsFaceTeleportAnim(string animName)
 	{
-		return string.Equals(animName, "21_crouch_attack_c", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_550", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsRangedNovaAnim(string animName)
 	{
-		return string.Equals(animName, "31_mp_chaser_nova", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_550", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsRangedChaserShotAnim(string animName)
 	{
-		return string.Equals(animName, "29_mp_chaser_shot", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_330", StringComparison.OrdinalIgnoreCase);
 	}
 
 	internal static bool IsSpinSlashAnim(string animName)
 	{
-		return string.Equals(animName, "27_mp_spin_slash", StringComparison.OrdinalIgnoreCase);
+		return string.Equals(animName, "19A_520", StringComparison.OrdinalIgnoreCase);
 	}
 
 	internal static bool IsSpecialAttackOverrideAnim(string animName)
@@ -282,16 +282,16 @@ internal static class CombatMotionController
 	{
 		return MathF.Max(20f, animName switch
 		{
-			"10_attack_a_thrust" => 125f, 
-			"11_attack_b_sweep" => 95f, 
-			"12_attack_palm_burst" => 88f, 
-			"14_attack_arc_cleave" => 95f, 
-			"17_jump_attack_dive" => 245f, 
-			"18_jump_attack_slam" => 115f, 
-			"21_crouch_attack_c" => 125f, 
-			"27_mp_spin_slash" => 78f, 
-			"28_mp_thunder_spear" => 140f, 
-			"30_skill_upper_arc" => 105f, 
+			"19A_200" => 125f, 
+			"19A_210" => 95f, 
+			"19A_330" => 88f, 
+			"19A_340" => 95f, 
+			"19A_320" => 245f, 
+			"19A_540" => 115f, 
+			"19A_550" => 125f, 
+			"19A_520" => 78f, 
+			"19A_530" => 140f, 
+			"19A_570" => 105f, 
 			_ => 100f, 
 		} + Entry.Config.JumpAttackGapOffset);
 	}
@@ -372,7 +372,7 @@ internal static class CombatMotionController
 		{
 			return;
 		}
-		string text2 = text ?? (((!flag & isAllEnemies) && sprite.SpriteFrames.HasAnimation("27_mp_spin_slash")) ? "27_mp_spin_slash" : BattleMageAnim.PickAttackAnimation(sprite.SpriteFrames, flag, !isMultiHit));
+		string text2 = text ?? (((!flag & isAllEnemies) && sprite.SpriteFrames.HasAnimation("19A_520")) ? "19A_520" : BattleMageAnim.PickAttackAnimation(sprite.SpriteFrames, flag, !isMultiHit));
 		if (string.IsNullOrEmpty(text2))
 		{
 			return;
@@ -420,7 +420,7 @@ internal static class CombatMotionController
 				else
 				{
 					text3 = PickGroundApproachAnim(sprite.SpriteFrames);
-					float num10 = (string.Equals(text3, "53_vault_forward", StringComparison.OrdinalIgnoreCase) ? Entry.Config.VaultTransitionSec : Entry.Config.JumpAttackApproachSec);
+					float num10 = (string.Equals(text3, "19A_210", StringComparison.OrdinalIgnoreCase) ? Entry.Config.VaultTransitionSec : Entry.Config.JumpAttackApproachSec);
 					float num11 = Mathf.Clamp(num8 / num9, 0.4f, 1f);
 					num = num10 * num11;
 					waitTime += num;
@@ -641,7 +641,7 @@ internal static class CombatMotionController
 		bool isAllEnemies = false;
 		bool isMultiHit = false;
 		Creature creature2 = preparedAttackInfo?.Target ?? ResolveFreshTarget(creature, out var _, out isAllEnemies, out isMultiHit, out cardClassName);
-		string text = preparedAttackInfo?.AnimName ?? ResolveCardOverrideAnim(cardClassName, sprite.SpriteFrames) ?? (((!isHeavy & isAllEnemies) && sprite.SpriteFrames.HasAnimation("27_mp_spin_slash")) ? "27_mp_spin_slash" : BattleMageAnim.PickAttackAnimation(sprite.SpriteFrames, isHeavy, !isMultiHit));
+		string text = preparedAttackInfo?.AnimName ?? ResolveCardOverrideAnim(cardClassName, sprite.SpriteFrames) ?? (((!isHeavy & isAllEnemies) && sprite.SpriteFrames.HasAnimation("19A_520")) ? "19A_520" : BattleMageAnim.PickAttackAnimation(sprite.SpriteFrames, isHeavy, !isMultiHit));
 		if (string.IsNullOrEmpty(text))
 		{
 			BattleMageAnim.PlayIdle(sprite);
@@ -679,7 +679,7 @@ internal static class CombatMotionController
 				return;
 			}
 			string text2 = preparedAttackInfo?.ApproachAnim ?? PickGroundApproachAnim(sprite.SpriteFrames);
-			float num2 = (string.Equals(text2, "53_vault_forward", StringComparison.OrdinalIgnoreCase) ? Entry.Config.VaultTransitionSec : Entry.Config.JumpAttackApproachSec);
+			float num2 = (string.Equals(text2, "19A_210", StringComparison.OrdinalIgnoreCase) ? Entry.Config.VaultTransitionSec : Entry.Config.JumpAttackApproachSec);
 			float approachSec = ((preparedAttackInfo != null && preparedAttackInfo.ApproachSec > 0f) ? (preparedAttackInfo.ApproachSec * speedScale) : (num2 * speedScale));
 			ExecuteGroundApproachAttack(sprite, creature2, geometry.GroundStrikeLocalPos, text, text2, isHeavy, approachSec);
 			return;
@@ -818,160 +818,6 @@ internal static class CombatMotionController
 		{
 			VoiceBank.TryPlay("heavy", 1f, highPriority: true, "attack");
 		}
-		SpriteFrames frames = sprite.SpriteFrames;
-		if (frames == null || !frames.HasAnimation("27_mp_spin_slash_vfx"))
-		{
-			return;
-		}
-		Control val = NCombatRoom.Instance?.CombatVfxContainer;
-		bool flag2 = val != null && GodotObject.IsInstanceValid(val);
-		Node parent = ((Node)sprite).GetParent();
-		Node2D val2 = (parent as Node2D);
-		Node vfxHost = (Node)(flag2 ? ((object)val) : ((object)val2));
-		if (vfxHost == null || !GodotObject.IsInstanceValid(vfxHost))
-		{
-			return;
-		}
-		float num = 1f;
-		Control val3 = NCombatRoom.Instance?.SceneContainer;
-		if (val3 != null && GodotObject.IsInstanceValid(val3) && val3.Scale.X > 0.1f)
-		{
-			num = Mathf.Clamp(val3.Scale.X, 0.6f, 1.4f);
-		}
-		List<(Vector2, float)> list = new List<(Vector2, float)>();
-		if (NCombatRoom.Instance != null)
-		{
-			foreach (NCreature creatureNode2 in NCombatRoom.Instance.CreatureNodes)
-			{
-				if (creatureNode2 == null || !GodotObject.IsInstanceValid(creatureNode2) || creatureNode2 == creatureNode)
-				{
-					continue;
-				}
-				Creature entity = creatureNode2.Entity;
-				if (entity != null && entity.IsAlive && !entity.IsPlayer && entity.Side != CombatSide.Player)
-				{
-					Control hitbox = creatureNode2.Hitbox;
-					bool flag3 = hitbox != null && GodotObject.IsInstanceValid(hitbox) && hitbox.Size.X > 1f && hitbox.Size.Y > 1f;
-					float item = 1f;
-					Marker2D val4 = creatureNode2.Visuals?.VfxSpawnPosition;
-					Vector2 item2;
-					Rect2 globalRect;
-					if (val4 != null && GodotObject.IsInstanceValid(val4))
-					{
-						item2 = ((Node2D)val4).GlobalPosition;
-					}
-					else if (flag3)
-					{
-						globalRect = hitbox.GetGlobalRect();
-						item2 = globalRect.GetCenter();
-					}
-					else
-					{
-						item2 = ((Control)creatureNode2).GlobalPosition + new Vector2(0f, -110f * num);
-					}
-					if (flag3)
-					{
-						globalRect = hitbox.GetGlobalRect();
-						item = Mathf.Clamp(MathF.Abs(globalRect.Size.Y) / (230f * num), 0.86f, 1.32f);
-					}
-					list.Add((item2, item));
-				}
-			}
-		}
-		if (list.Count == 0 && val2 != null && GodotObject.IsInstanceValid(val2))
-		{
-			Vector2 val5 = ComputeNovaTargetLocalPos(creatureNode, sprite, target);
-			list.Add((val2.ToGlobal(val5), 1f));
-		}
-		else if (list.Count > 1)
-		{
-			float facing = GetFacingSign(sprite);
-			list.Sort(((Vector2 GlobalPos, float SizeFactor) a, (Vector2 GlobalPos, float SizeFactor) b) =>
-			{
-				return (!(facing >= 0f)) ? b.GlobalPos.X.CompareTo(a.GlobalPos.X) : a.GlobalPos.X.CompareTo(b.GlobalPos.X);
-			});
-		}
-		int num2 = Math.Min(_spinSlashBurstIndex, 3);
-		float num3 = 1f + (float)num2 * 0.08f;
-		float burstTiltRad;
-		if (num2 != 0)
-		{
-			burstTiltRad = ((num2 % 2 == 1) ? 0.085f : (-0.085f));
-		}
-		else
-		{
-			burstTiltRad = 0f;
-		}
-		double num4;
-		if (speedScale <= 0.01f)
-		{
-			num4 = 0.0;
-		}
-		else
-		{
-			num4 = (flag ? 0.055 : 0.095);
-		}
-		double num5;
-		if (speedScale <= 0.01f)
-		{
-			num5 = 0.0;
-		}
-		else
-		{
-			num5 = (flag ? 0.015 : 0.024);
-		}
-		Vector2 baseScale = GetAbsScale() * 0.84f * num3 * (flag2 ? num : 1f);
-		int burstIdx = _spinSlashBurstIndex;
-		GD.Print($"[BattleMageMod] 27全体三色光环触发: hit#{burstIdx + 1}, targets={list.Count}, host={(flag2 ? "CombatVfxContainer" : "Visuals")}, camScale={num:F2}, fast={flag}");
-		for (int num6 = 0; num6 < list.Count; num6++)
-		{
-			int targetIdx = num6;
-			Vector2 targetGlobalPos = list[num6].Item1;
-			float sizeFactor = list[num6].Item2;
-			bool playSubSfx = num6 == 0;
-			double num7 = num4 + num5 * (double)num6;
-			Action action = () =>
-			{
-				if (GodotObject.IsInstanceValid(vfxHost))
-				{
-					if (playSubSfx)
-					{
-						ActionSfxBank.TryPlayExactOnly("27_mp_spin_slash_vfx");
-					}
-					AnimatedSprite2D vfx = new AnimatedSprite2D
-					{
-						Name = $"BattleMageSpinVortexVfx_{burstIdx}_{targetIdx}",
-						SpriteFrames = frames,
-						Animation = new StringName("27_mp_spin_slash_vfx"),
-						Centered = true,
-						Scale = baseScale * sizeFactor,
-						Rotation = burstTiltRad,
-						SpeedScale = animSpeed,
-						ZAsRelative = false,
-						ZIndex = 80,
-						TextureFilter = (CanvasItem.TextureFilterEnum)2
-					};
-					vfx.AnimationFinished += () =>
-					{
-						if (GodotObject.IsInstanceValid(vfx))
-						{
-							((Node)vfx).QueueFree();
-						}
-					};
-					vfxHost.AddChild(vfx, false, Node.InternalMode.Disabled);
-					((Node2D)vfx).GlobalPosition = targetGlobalPos;
-					vfx.Play(new StringName("27_mp_spin_slash_vfx"), 1f, false);
-				}
-			};
-			if (num7 <= 0.01)
-			{
-				action();
-				continue;
-			}
-			Tween val6 = vfxHost.CreateTween();
-			val6.TweenInterval(num7);
-			val6.TweenCallback(Callable.From(action));
-		}
 	}
 
 	private static void ExecuteRangedNovaAttack(NCreature creatureNode, AnimatedSprite2D sprite, Creature target, string strikeAnim, bool isHeavy)
@@ -989,57 +835,6 @@ internal static class CombatMotionController
 		{
 			VoiceBank.TryPlay("heavy", 1f, highPriority: true, "attack");
 		}
-		SpriteFrames frames = sprite.SpriteFrames;
-		if (frames == null || !frames.HasAnimation("31_mp_chaser_nova_vfx"))
-		{
-			return;
-		}
-		Node parent = ((Node)sprite).GetParent();
-		Node2D visualsParent = (parent as Node2D);
-		if (visualsParent == null || !GodotObject.IsInstanceValid(visualsParent))
-		{
-			return;
-		}
-		Vector2 vfxLocalPos = ComputeNovaTargetLocalPos(creatureNode, sprite, target);
-		double num = (frames.HasAnimation(strikeAnim) ? Math.Max(10.0, frames.GetAnimationSpeed(new StringName(strikeAnim))) : 27.2);
-		double num2 = ((speedScale <= 0.01f) ? 0.0 : (18.0 / (num * (double)animSpeed)));
-		Action action = () =>
-		{
-			if (GodotObject.IsInstanceValid(visualsParent) && GodotObject.IsInstanceValid(sprite) && session.Generation == gen && !BattleMageAnim.IsFallen(sprite))
-			{
-				ActionSfxBank.TryPlayExactOnly("31_mp_chaser_nova_vfx");
-				AnimatedSprite2D vfx = new AnimatedSprite2D
-				{
-					Name = "BattleMageNovaVfx",
-					SpriteFrames = frames,
-					Animation = new StringName("31_mp_chaser_nova_vfx"),
-					Centered = true,
-					Position = vfxLocalPos,
-					Scale = GetAbsScale() * 1.08f,
-					SpeedScale = animSpeed,
-					ZIndex = 20,
-					TextureFilter = (CanvasItem.TextureFilterEnum)2
-				};
-				vfx.AnimationFinished += () =>
-				{
-					if (GodotObject.IsInstanceValid(vfx))
-					{
-						((Node)vfx).QueueFree();
-					}
-				};
-				((Node)visualsParent).AddChild(vfx, false, Node.InternalMode.Disabled);
-				vfx.Play(new StringName("31_mp_chaser_nova_vfx"), 1f, false);
-			}
-		};
-		if (num2 <= 0.01)
-		{
-			action();
-			return;
-		}
-		Tween val = ((Node)sprite).CreateTween();
-		session.ActiveTween = val;
-		val.TweenInterval(num2);
-		val.TweenCallback(Callable.From(action));
 	}
 
 	private static void ExecuteRangedChaserShot(NCreature creatureNode, AnimatedSprite2D sprite, Creature target, string strikeAnim, bool isHeavy)
@@ -1057,102 +852,6 @@ internal static class CombatMotionController
 		{
 			VoiceBank.TryPlay("heavy", 1f, highPriority: true, "attack");
 		}
-		SpriteFrames frames = sprite.SpriteFrames;
-		if (frames == null || !frames.HasAnimation("29_mp_chaser_shot_vfx"))
-		{
-			return;
-		}
-		Node parent = ((Node)sprite).GetParent();
-		Node2D visualsParent = (parent as Node2D);
-		if (visualsParent == null || !GodotObject.IsInstanceValid(visualsParent))
-		{
-			return;
-		}
-		Vector2 homeLocalPos = GetHomeLocalPos(sprite);
-		float facingSign = GetFacingSign(sprite);
-		Vector2 absScale = GetAbsScale();
-		Vector2 launchLocalPos = homeLocalPos + new Vector2(85f * facingSign, -179f) * absScale.X;
-		Vector2 targetLocalPos = ComputeNovaTargetLocalPos(creatureNode, sprite, target);
-		double num = (frames.HasAnimation(strikeAnim) ? Math.Max(10.0, frames.GetAnimationSpeed(new StringName(strikeAnim))) : 23.6);
-		double num2 = ((speedScale <= 0.01f) ? 0.0 : (12.0 / (num * (double)animSpeed)));
-		double flightSec;
-		if (speedScale <= 0.01f)
-		{
-			flightSec = 0.05;
-		}
-		else
-		{
-			flightSec = (flag ? 0.16 : 0.25);
-		}
-		Action action = () =>
-		{
-			if (GodotObject.IsInstanceValid(visualsParent) && GodotObject.IsInstanceValid(sprite) && session.Generation == gen && !BattleMageAnim.IsFallen(sprite))
-			{
-				Vector2 val2 = targetLocalPos - launchLocalPos;
-				float num3 = val2.Angle();
-				float num4 = ((MathF.Abs(num3) > MathF.PI / 2f) ? (-1f) : 1f);
-				AnimatedSprite2D meteor = new AnimatedSprite2D
-				{
-					Name = "BattleMageChaserMeteor",
-					SpriteFrames = frames,
-					Animation = new StringName("29_mp_chaser_shot_vfx"),
-					Centered = false,
-					Offset = SpriteBank.MeteorPivotOffset,
-					Position = launchLocalPos,
-					Rotation = num3,
-					Scale = new Vector2(absScale.X * 1.05f, absScale.Y * 1.05f * num4),
-					SpeedScale = animSpeed,
-					ZIndex = 20,
-					TextureFilter = (CanvasItem.TextureFilterEnum)2
-				};
-				((Node)visualsParent).AddChild(meteor, false, Node.InternalMode.Disabled);
-				meteor.Play(new StringName("29_mp_chaser_shot_vfx"), 1f, false);
-				Tween val3 = ((Node)meteor).CreateTween();
-				val3.TweenProperty(meteor, "position", targetLocalPos, flightSec).SetTrans(Tween.TransitionType.Quart).SetEase(Tween.EaseType.In);
-				val3.Finished += () =>
-				{
-					if (GodotObject.IsInstanceValid(meteor))
-					{
-						((Node)meteor).QueueFree();
-					}
-					ActionSfxBank.TryPlayExactOnly("29_mp_chaser_shot_impact");
-					if (GodotObject.IsInstanceValid(visualsParent) && frames.HasAnimation("31_mp_chaser_nova_vfx"))
-					{
-						AnimatedSprite2D impact = new AnimatedSprite2D
-						{
-							Name = "BattleMageChaserImpact",
-							SpriteFrames = frames,
-							Animation = new StringName("31_mp_chaser_nova_vfx"),
-							Centered = true,
-							Position = targetLocalPos,
-							Scale = absScale * 0.56f,
-							SpeedScale = animSpeed * 1.45f,
-							Modulate = new Color(1.18f, 1.05f, 1.25f, 1f),
-							ZIndex = 21,
-							TextureFilter = (CanvasItem.TextureFilterEnum)2
-						};
-						impact.AnimationFinished += () =>
-						{
-							if (GodotObject.IsInstanceValid(impact))
-							{
-								((Node)impact).QueueFree();
-							}
-						};
-						((Node)visualsParent).AddChild(impact, false, Node.InternalMode.Disabled);
-						impact.Play(new StringName("31_mp_chaser_nova_vfx"), 1f, false);
-					}
-				};
-			}
-		};
-		if (num2 <= 0.01)
-		{
-			action();
-			return;
-		}
-		Tween val = ((Node)sprite).CreateTween();
-		session.ActiveTween = val;
-		val.TweenInterval(num2);
-		val.TweenCallback(Callable.From(action));
 	}
 
 	private static void ExecuteDirectAerialDive(AnimatedSprite2D sprite, Creature target, Vector2 strikeLocalPos, string strikeAnim, bool isHeavy)
@@ -1371,7 +1070,7 @@ internal static class CombatMotionController
 			BattleMageAnim.PlayOneShot(sprite, approachAnim);
 			ActionSfxBank.TryPlayExactOnly(approachAnim);
 		}
-		bool flag = string.Equals(approachAnim, "53_vault_forward", StringComparison.OrdinalIgnoreCase);
+		bool flag = string.Equals(approachAnim, "19A_210", StringComparison.OrdinalIgnoreCase);
 		Vector2 position2 = ((Node2D)sprite).Position;
 		float num2 = (flag ? 26f : 14f);
 		float num3 = MathF.Min(position2.Y, strikeLocalPos.Y) - num2;
@@ -1457,7 +1156,7 @@ internal static class CombatMotionController
 			return;
 		}
 		string text = PickRetreatAnim(sprite.SpriteFrames);
-		bool flag = string.Equals(text, "54_vault_backward", StringComparison.OrdinalIgnoreCase);
+		bool flag = string.Equals(text, "19A_210", StringComparison.OrdinalIgnoreCase);
 		if (!string.IsNullOrEmpty(text))
 		{
 			BattleMageAnim.PlayOneShot(sprite, text);
@@ -1529,7 +1228,7 @@ internal static class CombatMotionController
 			return;
 		}
 		SnapHomeImmediate(sprite);
-		BattleMageAnim.PlayOneShot(sprite, "40_guard_stand");
+		BattleMageAnim.PlayOneShot(sprite, "19A_040");
 		MotionSession session = GetOrCreateSession(sprite);
 		KillTween(session);
 		int gen = ++session.Generation;
@@ -1563,7 +1262,7 @@ internal static class CombatMotionController
 		if (sprite != null && GodotObject.IsInstanceValid(sprite) && !BattleMageAnim.IsFallen(sprite))
 		{
 			SnapHomeImmediate(sprite);
-			string animName = ((sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("41_hurt_hit")) ? "41_hurt_hit" : "40_guard_stand");
+			string animName = ((sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("19A_060")) ? "19A_060" : "19A_040");
 			BattleMageAnim.PlayOneShot(sprite, animName);
 			ActionSfxBank.TryPlayExactOnly("41_hurt_hit");
 			VoiceBank.TryPlay("hurt");

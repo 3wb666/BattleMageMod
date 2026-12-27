@@ -18,6 +18,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using BattleMageMod.BattleMageModCode.Cards;
+using BattleMageMod.BattleMageModCode.Presentation;
 using BattleMageMod.BattleMageModCode.Services;
 
 namespace BattleMageMod.BattleMageModCode.Powers;
@@ -72,6 +73,20 @@ public class ApostleIncarnationPower : BattleMagePower
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.None;
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        // [R7 #VIS-12] 三态互斥：使徒化身生效时立刻切到觉醒帧集（awakened/ 按需载入）。
+        VisualFormController.NotifyFormChanged(Owner);
+        return base.AfterApplied(applier, cardSource);
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        // [R7 #VIS-12] 三态互斥：解除变身时回到普通形态并释放 awakened/。
+        VisualFormController.NotifyFormChanged(oldOwner);
+        return base.AfterRemoved(oldOwner);
+    }
 
     public override decimal ModifyMaxEnergy(Player player, decimal amount)
     {

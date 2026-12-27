@@ -1,34 +1,29 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
+using FileAccess = Godot.FileAccess;
 
 namespace BattleMageMod.BattleMageModCode.Presentation;
 
+/// <summary>
+/// [R7 #VIS-8] 皮肤切换：模组配置。
+/// - 显示缩放由 1.15 改为 1.0（图集已按参考图等比缩放，严格 1:1 对齐）
+/// - 新增 skin 配色项（color01 / color02 / color06）
+/// - 动作帧率改由 atlas_meta.json 的 target_fps 权威提供，旧的 fps 微调项随之移除
+/// </summary>
 public sealed class ModConfig
 {
+	// [R7 #VIS-8] 皮肤切换：图集已等比缩放，显示比例严格 1:1。
 	[JsonPropertyName("scale")]
-	public float Scale { get; set; } = 1.15f;
+	public float Scale { get; set; } = 1.0f;
 
 	[JsonPropertyName("offset_x")]
 	public float OffsetX { get; set; }
 
 	[JsonPropertyName("offset_y")]
 	public float OffsetY { get; set; }
-
-	[JsonPropertyName("idle_fps")]
-	public double IdleFps { get; set; } = 8.9;
-
-	[JsonPropertyName("action_fps_multiplier")]
-	public double ActionFpsMultiplier { get; set; } = 1.35;
-
-	[JsonPropertyName("big_skill_fps_multiplier")]
-	public double BigSkillFpsMultiplier { get; set; } = 1.65;
-
-	[JsonPropertyName("die_fps")]
-	public double DieFps { get; set; } = 15.5;
 
 	[JsonPropertyName("randomize_action_variants")]
 	public bool RandomizeActionVariants { get; set; } = true;
@@ -57,20 +52,53 @@ public sealed class ModConfig
 	[JsonPropertyName("jump_attack_gap_offset")]
 	public float JumpAttackGapOffset { get; set; }
 
+	// [R7 #VIS-3] 动作名改 19A_xxx：跳跃攻击动作改为图集中真实存在的流星系动作。
 	[JsonPropertyName("jump_attack_anims")]
-	public List<string> JumpAttackAnims { get; set; } = new List<string> { "10_attack_a_thrust", "11_attack_b_sweep", "12_attack_palm_burst", "17_jump_attack_dive", "18_jump_attack_slam", "21_crouch_attack_c", "30_skill_upper_arc" };
+	public List<string> JumpAttackAnims { get; set; } = new List<string> { SpriteBank.AnimMeteorAssault, SpriteBank.AnimMeteorStrike };
 
+	// [R7 #VIS-3] 动作名改 19A_xxx：卡牌专属动作绑定表，与图集动作一一对齐。
 	[JsonPropertyName("card_anim_overrides")]
 	public Dictionary<string, string> CardAnimOverrides { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	{
-        ["ChaserLauncher"] = "29_mp_chaser_shot",
-        ["ChaserBomb"] = "29_mp_chaser_shot",
-        ["ChaserFusion"] = "29_mp_chaser_shot",
-        ["ChaserHighPressure"] = "29_mp_chaser_shot",
-        ["ChaserConvergence"] = "29_mp_chaser_shot",
-        ["ChaserCluster"] = "29_mp_chaser_shot",
-        ["ApostleDance"] = "27_mp_spin_slash"
-    };
+		// 强袭流星打
+		["MeteorAssault"] = SpriteBank.AnimMeteorAssault,
+		// 炫纹簇
+		["ChaserCluster"] = SpriteBank.AnimChaser,
+		// 天击 / 苍天击
+		["SkyAssault"] = SpriteBank.AnimSky,
+		["AzureSkyAssault"] = SpriteBank.AnimSky,
+		// 炫纹连击 / 煌龙偃月 / 煌龙乱舞 / 使徒之舞
+		["ChaserCombo"] = SpriteBank.AnimSpin,
+		["BrilliantDragonCrescent"] = SpriteBank.AnimSpin,
+		["BrilliantDragonDance"] = SpriteBank.AnimSpin,
+		["ApostleDance"] = SpriteBank.AnimSpin,
+		// 炫纹强压
+		["ChaserHighPressure"] = SpriteBank.AnimPress,
+		// 双重锤击
+		["DoubleHammer"] = SpriteBank.AnimDoubleHammer,
+		// 流星闪影击 / 流星雷连击
+		["MeteorDash"] = SpriteBank.AnimMeteorStrike,
+		["MeteorThunderCombo"] = SpriteBank.AnimMeteorStrike,
+		// 星纹陨爆 / 天地碎霸 / 一骑当千碎霸
+		["StarChaserMeteor"] = SpriteBank.AnimShatter,
+		["QuasarExplosion"] = SpriteBank.AnimShatter,
+		["OneManArmyShatter"] = SpriteBank.AnimShatter,
+		// 鞭挞
+		["Lash"] = SpriteBank.AnimLash,
+		// 变身贝亚娜
+		["BellatrixTransformation"] = SpriteBank.AnimBellatrix,
+		// 使徒化身
+		["ApostleIncarnation"] = SpriteBank.AnimApostle,
+		// 炫纹家族（发射 / 炸弹 / 融合 / 聚合）
+		["ChaserLauncher"] = SpriteBank.AnimChaser,
+		["ChaserBomb"] = SpriteBank.AnimChaser,
+		["ChaserFusion"] = SpriteBank.AnimChaser,
+		["ChaserConvergence"] = SpriteBank.AnimChaser
+	};
+
+	// [R7 #VIS-1] 皮肤切换：配色下拉当前值。
+	[JsonPropertyName("skin")]
+	public string Skin { get; set; } = SpriteBank.SkinColor01;
 
 	[JsonPropertyName("char_select_bg_fps")]
 	public double CharSelectBgFps { get; set; } = 10.0;
@@ -108,7 +136,6 @@ public sealed class ModConfig
 	[JsonPropertyName("voice_volume")]
 	public float VoiceVolume { get; set; } = 1f;
 
-
 	[JsonPropertyName("voice_cooldown_ms")]
 	public int VoiceCooldownMs { get; set; } = 280;
 
@@ -118,78 +145,112 @@ public sealed class ModConfig
 	[JsonPropertyName("action_sfx_volume")]
 	public float ActionSfxVolume { get; set; } = 0.9f;
 
-
-	public static ModConfig Load(string modDir)
+	/// <summary>[R7 #VIS-9] 合规收口：读取 res://config.json（Godot FileAccess，不再使用 System.IO）。</summary>
+	public static ModConfig Load()
 	{
-		string path = Path.Combine(modDir, "config.json");
-		try
-		{
-			if (File.Exists(path))
-			{
-				ModConfig modConfig = JsonSerializer.Deserialize<ModConfig>(File.ReadAllText(path));
-				if (modConfig != null)
-				{
-					modConfig.Scale = Mathf.Clamp(modConfig.Scale, 0.25f, 4f);
-					modConfig.IdleFps = Math.Clamp(modConfig.IdleFps, 1.0, 60.0);
-					modConfig.ActionFpsMultiplier = Math.Clamp(modConfig.ActionFpsMultiplier, 0.25, 4.0);
-					modConfig.BigSkillFpsMultiplier = Math.Clamp(modConfig.BigSkillFpsMultiplier, 0.25, 4.0);
-					modConfig.DieFps = Math.Clamp(modConfig.DieFps, 1.0, 60.0);
-					modConfig.CharSelectBgFps = Math.Clamp(modConfig.CharSelectBgFps, 1.0, 60.0);
-					modConfig.RestSiteScale = Mathf.Clamp(modConfig.RestSiteScale, 0.25f, 3f);
-					modConfig.MerchantScale = Mathf.Clamp(modConfig.MerchantScale, 0.25f, 3f);
-					modConfig.MerchantFps = Math.Clamp(modConfig.MerchantFps, 1.0, 60.0);
-					modConfig.CharSelectBgIndex = Math.Max(0, modConfig.CharSelectBgIndex);
-					modConfig.VoicePack = (string.IsNullOrWhiteSpace(modConfig.VoicePack) ? "pack1" : modConfig.VoicePack.Trim());
-					modConfig.VoiceVolume = Mathf.Clamp(modConfig.VoiceVolume, 0f, 2.5f);
-					modConfig.VoiceCooldownMs = Math.Clamp(modConfig.VoiceCooldownMs, 0, 5000);
-					modConfig.ActionSfxVolume = Mathf.Clamp(modConfig.ActionSfxVolume, 0f, 2.5f);
-					modConfig.JumpAttackApproachSec = Mathf.Clamp(modConfig.JumpAttackApproachSec, 0.06f, 0.6f);
-					modConfig.JumpAttackRetreatSec = Mathf.Clamp(modConfig.JumpAttackRetreatSec, 0.08f, 0.9f);
-					modConfig.VaultTransitionSec = Mathf.Clamp(modConfig.VaultTransitionSec, 0.12f, 0.7f);
-					modConfig.VaultRetreatSec = Mathf.Clamp(modConfig.VaultRetreatSec, 0.14f, 0.95f);
-					modConfig.JumpAttackGapOffset = Mathf.Clamp(modConfig.JumpAttackGapOffset, -200f, 250f);
-					ModConfig modConfig2 = modConfig;
-					if (modConfig2.JumpAttackAnims == null)
-					{
-						List<string> list = (modConfig2.JumpAttackAnims = new List<string>());
-					}
-					if (modConfig.CardAnimOverrides == null)
-					{
-						modConfig.CardAnimOverrides = new ModConfig().CardAnimOverrides;
-					}
-					else
-					{
-						modConfig.CardAnimOverrides = new Dictionary<string, string>(modConfig.CardAnimOverrides, StringComparer.OrdinalIgnoreCase);
-					}
-					return modConfig;
-				}
-			}
-		}
-		catch (Exception ex)
-		{
-			GD.PrintErr("[BattleMageMod] 读取 config.json 失败，使用默认配置: " + ex.Message);
-		}
-		return new ModConfig();
+		ModConfig? stored = ModConfigStore.Load();
+		ModConfig config = stored ?? ParseResConfig() ?? new ModConfig();
+		config.Normalize();
+		return config;
 	}
 
-	public void Save(string modDir)
+	/// <summary>[R7 #VIS-10] 合规收口：写入统一迁至 ModStorage（ModDataStore）。</summary>
+	public void Save()
 	{
-		if (string.IsNullOrEmpty(modDir))
-		{
-			return;
-		}
+		ModConfigStore.Save(this);
+	}
+
+	/// <summary>[R7 #VIS-10] 合规收口：把当前配置整体复制到 ModStorage 中的存档对象。</summary>
+	public void CopyFrom(ModConfig other)
+	{
+		Scale = other.Scale;
+		OffsetX = other.OffsetX;
+		OffsetY = other.OffsetY;
+		RandomizeActionVariants = other.RandomizeActionVariants;
+		EnableGuardBlockAnim = other.EnableGuardBlockAnim;
+		GuardBlockPlayVoice = other.GuardBlockPlayVoice;
+		EnableJumpAttack = other.EnableJumpAttack;
+		JumpAttackApproachSec = other.JumpAttackApproachSec;
+		JumpAttackRetreatSec = other.JumpAttackRetreatSec;
+		VaultTransitionSec = other.VaultTransitionSec;
+		VaultRetreatSec = other.VaultRetreatSec;
+		JumpAttackGapOffset = other.JumpAttackGapOffset;
+		JumpAttackAnims = new List<string>(other.JumpAttackAnims);
+		CardAnimOverrides = new Dictionary<string, string>(other.CardAnimOverrides, StringComparer.OrdinalIgnoreCase);
+		Skin = other.Skin;
+		CharSelectBgFps = other.CharSelectBgFps;
+		CharSelectBgIndex = other.CharSelectBgIndex;
+		RestSiteScale = other.RestSiteScale;
+		RestSiteOffsetX = other.RestSiteOffsetX;
+		RestSiteOffsetY = other.RestSiteOffsetY;
+		MerchantScale = other.MerchantScale;
+		MerchantOffsetX = other.MerchantOffsetX;
+		MerchantOffsetY = other.MerchantOffsetY;
+		MerchantFps = other.MerchantFps;
+		VoiceEnabled = other.VoiceEnabled;
+		VoicePack = other.VoicePack;
+		VoiceVolume = other.VoiceVolume;
+		VoiceCooldownMs = other.VoiceCooldownMs;
+		ActionSfxEnabled = other.ActionSfxEnabled;
+		ActionSfxVolume = other.ActionSfxVolume;
+	}
+
+	/// <summary>[R7 #VIS-11] 皮肤切换：配置载入后的取值收敛。</summary>
+	public void Normalize()
+	{
+		Scale = Mathf.Clamp(Scale, 0.25f, 4f);
+		CharSelectBgFps = Math.Clamp(CharSelectBgFps, 1.0, 60.0);
+		RestSiteScale = Mathf.Clamp(RestSiteScale, 0.25f, 3f);
+		MerchantScale = Mathf.Clamp(MerchantScale, 0.25f, 3f);
+		MerchantFps = Math.Clamp(MerchantFps, 1.0, 60.0);
+		CharSelectBgIndex = Math.Max(0, CharSelectBgIndex);
+		VoicePack = string.IsNullOrWhiteSpace(VoicePack) ? "pack1" : VoicePack.Trim();
+		VoiceVolume = Mathf.Clamp(VoiceVolume, 0f, 2.5f);
+		VoiceCooldownMs = Math.Clamp(VoiceCooldownMs, 0, 5000);
+		ActionSfxVolume = Mathf.Clamp(ActionSfxVolume, 0f, 2.5f);
+		JumpAttackApproachSec = Mathf.Clamp(JumpAttackApproachSec, 0.06f, 0.6f);
+		JumpAttackRetreatSec = Mathf.Clamp(JumpAttackRetreatSec, 0.08f, 0.9f);
+		VaultTransitionSec = Mathf.Clamp(VaultTransitionSec, 0.12f, 0.7f);
+		VaultRetreatSec = Mathf.Clamp(VaultRetreatSec, 0.14f, 0.95f);
+		JumpAttackGapOffset = Mathf.Clamp(JumpAttackGapOffset, -200f, 250f);
+		Skin = SpriteBank.NormalizeSkin(Skin);
+		JumpAttackAnims ??= new List<string>();
+		CardAnimOverrides = CardAnimOverrides == null
+			? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+			: new Dictionary<string, string>(CardAnimOverrides, StringComparer.OrdinalIgnoreCase);
+	}
+
+	private static ModConfig? ParseResConfig()
+	{
+		string json;
 		try
 		{
-			string path = Path.Combine(modDir, "config.json");
-			JsonSerializerOptions options = new JsonSerializerOptions
+			using FileAccess file = FileAccess.Open("res://config.json", FileAccess.ModeFlags.Read);
+			if (file == null)
 			{
-				WriteIndented = true
-			};
-			File.WriteAllText(path, JsonSerializer.Serialize(this, options));
+				return null;
+			}
+			json = file.GetAsText();
 		}
 		catch (Exception ex)
 		{
-			GD.PrintErr("[BattleMageMod] 保存 config.json 失败: " + ex.Message);
+			GD.PrintErr("[BattleMageMod] 读取 res://config.json 失败: " + ex.Message);
+			return null;
+		}
+
+		if (string.IsNullOrWhiteSpace(json))
+		{
+			return null;
+		}
+
+		try
+		{
+			return JsonSerializer.Deserialize<ModConfig>(json);
+		}
+		catch (Exception ex)
+		{
+			GD.PrintErr("[BattleMageMod] 解析 res://config.json 失败，使用默认配置: " + ex.Message);
+			return null;
 		}
 	}
 }

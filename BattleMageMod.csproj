@@ -143,7 +143,8 @@
   </ItemGroup>
 	
 	<ItemGroup>
-    <ExternalModAssets Include="frames\**\*;ui\**\*;sfx\**\*;voices\**\*;config.json" />
+    <!-- [R7 #VIS-15] 合规收口：ui/sfx/voices/config.json 已迁入 .pck（res:// 读取），不再散文件部署；frames 仍为旧素材。 -->
+    <ExternalModAssets Include="frames\**\*" />
     <None Include="@(ExternalModAssets)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

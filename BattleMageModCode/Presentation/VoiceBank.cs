@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text;
 using Godot;
+using FileAccess = Godot.FileAccess;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Saves;
 
 namespace BattleMageMod.BattleMageModCode.Presentation;
 
+/// <summary>
+/// [R7 #VIS-15] 合规收口：voices/ 语音统一改由 .pck + res:// 加载。
+/// 不再使用 System.IO，目录枚举用 Godot 的 DirAccess，音频一律用 ResourceLoader.Load&lt;AudioStream&gt;。
+/// </summary>
 internal static class VoiceBank
 {
 	internal sealed class VoicePackInfo
@@ -73,7 +77,7 @@ internal static class VoiceBank
 					int index2 = num8;
 					int index = _bag[num8];
 					int num4 = _bag[0];
-					int num3 = (bag3[0] = index);
+					int num3 = (bag3[index] = index);
 					num3 = (bag2[index2] = num4);
 				}
 			}
@@ -100,11 +104,11 @@ internal static class VoiceBank
 
 	internal const string SlotGuard = "guard";
 
+	internal const string VoicesRoot = "res://voices";
+
 	private static readonly string[] AllSlots = new string[8] { "select", "embark", "attack", "heavy", "cast", "hurt", "die", "guard" };
 
 	private static readonly HashSet<string> SlotNameSet = new HashSet<string>(AllSlots, StringComparer.OrdinalIgnoreCase);
-
-	private static string _voicesRoot;
 
 	private static bool _scannedOnce;
 
@@ -113,9 +117,6 @@ internal static class VoiceBank
 	private static readonly Dictionary<string, VoicePackInfo> _packCache = new Dictionary<string, VoicePackInfo>(StringComparer.OrdinalIgnoreCase);
 
 	private static AudioStreamPlayer _voicePlayer;
-
-
-
 
 	private static float _masterVol = 1f;
 
@@ -133,30 +134,13 @@ internal static class VoiceBank
 
 	private static long _lastCastVoiceMs;
 
-
-	internal static void Initialize(string modDir)
+	internal static void Initialize()
 	{
-		_voicesRoot = Path.Combine(modDir, "voices");
-		try
-		{
-			Directory.CreateDirectory(_voicesRoot);
-			Directory.CreateDirectory(Path.Combine(_voicesRoot, "guard"));
-			string text = Path.Combine(_voicesRoot, "pack1");
-			if (!Directory.Exists(text) && !HasDirectSlotAudio(_voicesRoot))
-			{
-				string[] allSlots = AllSlots;
-				foreach (string path in allSlots)
-				{
-					Directory.CreateDirectory(Path.Combine(text, path));
-				}
-			}
-		}
-		catch (Exception ex)
-		{
-			GD.PrintErr("[BattleMageMod] 初始化 voices/ 目录失败: " + ex.Message);
-		}
+		// [R7 #VIS-15] 合规收口：res:// 为只读虚拟文件系统，不再创建目录。
+		GD.Print("[BattleMageMod] 语音库改由 res:// 加载");
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：目录枚举改用 Godot 的 DirAccess。</summary>
 	private static bool HasDirectSlotAudio(string dir)
 	{
 		string[] allSlots = AllSlots;
@@ -164,8 +148,7 @@ internal static class VoiceBank
 		{
 			if (!(text == "guard"))
 			{
-				string text2 = Path.Combine(dir, text);
-				if (Directory.Exists(text2) && EnumerateAudioFiles(text2).Count > 0)
+				if (DirAccess.DirExistsAbsolute(dir + "/" + text) && EnumerateAudioFiles(dir + "/" + text).Count > 0)
 				{
 					return true;
 				}
@@ -174,37 +157,46 @@ internal static class VoiceBank
 		return false;
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：目录枚举改用 Godot 的 DirAccess。</summary>
 	private static List<string> EnumerateAudioFiles(string dir)
 	{
 		List<string> list = new List<string>();
-		if (!Directory.Exists(dir))
+		string[] files;
+		try
+		{
+			files = DirAccess.GetFilesAt(dir);
+		}
+		catch
 		{
 			return list;
 		}
-		list.AddRange(Directory.GetFiles(dir, "*.wav"));
-		list.AddRange(Directory.GetFiles(dir, "*.ogg"));
-		list.AddRange(Directory.GetFiles(dir, "*.mp3"));
+		foreach (string file in files)
+		{
+			string lower = file.ToLowerInvariant();
+			if (lower.EndsWith(".wav") || lower.EndsWith(".ogg") || lower.EndsWith(".mp3"))
+			{
+				list.Add(dir + "/" + file);
+			}
+		}
 		list.Sort(StringComparer.OrdinalIgnoreCase);
 		return list;
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：签名改用 Godot 的 FileAccess.GetSha256（不再读文件元信息）。</summary>
 	private static (int TotalClips, string Signature) InspectPackDirectory(string packDir)
 	{
 		int num = 0;
 		StringBuilder stringBuilder = new StringBuilder(256);
-		string text = Path.Combine(packDir, "label.txt");
-		if (File.Exists(text))
+		string labelPath = packDir + "/label.txt";
+		if (FileAccess.FileExists(labelPath))
 		{
-			FileInfo fileInfo = new FileInfo(text);
-			stringBuilder.Append("L:").Append(fileInfo.Length).Append(':')
-				.Append(fileInfo.LastWriteTimeUtc.Ticks)
-				.Append('|');
+			stringBuilder.Append("L:").Append(FileAccess.GetSha256(labelPath)).Append('|');
 		}
 		string[] allSlots = AllSlots;
 		foreach (string text2 in allSlots)
 		{
-			string text3 = Path.Combine(packDir, text2);
-			if (!Directory.Exists(text3))
+			string text3 = packDir + "/" + text2;
+			if (!DirAccess.DirExistsAbsolute(text3))
 			{
 				continue;
 			}
@@ -216,12 +208,17 @@ internal static class VoiceBank
 			stringBuilder.Append(text2).Append('=');
 			foreach (string item in list)
 			{
-				FileInfo fileInfo2 = new FileInfo(item);
 				num++;
-				stringBuilder.Append(fileInfo2.Name).Append(':').Append(fileInfo2.Length)
-					.Append(':')
-					.Append(fileInfo2.LastWriteTimeUtc.Ticks)
-					.Append(',');
+				stringBuilder.Append(item.Substring(item.LastIndexOf('/') + 1)).Append(':');
+				try
+				{
+					stringBuilder.Append(FileAccess.GetSha256(item));
+				}
+				catch
+				{
+					stringBuilder.Append('0');
+				}
+				stringBuilder.Append(',');
 			}
 			stringBuilder.Append(';');
 		}
@@ -232,15 +229,20 @@ internal static class VoiceBank
 	{
 		try
 		{
-			string path = Path.Combine(packDir, "label.txt");
-			if (File.Exists(path))
+			string path = packDir + "/label.txt";
+			if (FileAccess.FileExists(path))
 			{
-				foreach (string item in File.ReadLines(path, Encoding.UTF8))
+				using FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+				if (file != null)
 				{
-					string text = item.Trim();
-					if (!string.IsNullOrEmpty(text))
+					string[] lines = file.GetAsText().Split('\n');
+					foreach (string item in lines)
 					{
-						return (text.Length > 14) ? text.Substring(0, 14) : text;
+						string text = item.Trim();
+						if (!string.IsNullOrEmpty(text))
+						{
+							return (text.Length > 14) ? text.Substring(0, 14) : text;
+						}
 					}
 				}
 			}
@@ -291,26 +293,22 @@ internal static class VoiceBank
 	{
 		_scannedOnce = true;
 		_packs.Clear();
-		if (string.IsNullOrEmpty(_voicesRoot) || !Directory.Exists(_voicesRoot))
-		{
-			return;
-		}
 		try
 		{
-			string[] directories = Directory.GetDirectories(_voicesRoot);
+			string[] directories = DirAccess.GetDirectoriesAt(VoicesRoot);
 			Array.Sort(directories, StringComparer.OrdinalIgnoreCase);
 			string[] array = directories;
 			foreach (string text in array)
 			{
-				string fileName = Path.GetFileName(text);
+				string fileName = text;
 				if (!string.IsNullOrEmpty(fileName) && !fileName.StartsWith(".") && !fileName.StartsWith("_") && !SlotNameSet.Contains(fileName) && !fileName.Equals("recorder_bin", StringComparison.OrdinalIgnoreCase))
 				{
-					TryRegisterPack(fileName, text);
+					TryRegisterPack(fileName, VoicesRoot + "/" + fileName);
 				}
 			}
-			if (HasDirectSlotAudio(_voicesRoot))
+			if (HasDirectSlotAudio(VoicesRoot))
 			{
-				TryRegisterPack("default", _voicesRoot);
+				TryRegisterPack("default", VoicesRoot);
 			}
 		}
 		catch (Exception ex)
@@ -324,7 +322,6 @@ internal static class VoiceBank
 		}
 		SyncInitialVolumeFromSettings();
 	}
-
 
 	private static void TryRegisterPack(string id, string rootDir)
 	{
@@ -393,7 +390,7 @@ internal static class VoiceBank
 		string[] allSlots = AllSlots;
 		foreach (string text in allSlots)
 		{
-			List<string> list = EnumerateAudioFiles(Path.Combine(pack.RootDir, text));
+			List<string> list = EnumerateAudioFiles(pack.RootDir + "/" + text);
 			if (list.Count == 0)
 			{
 				continue;
@@ -416,19 +413,17 @@ internal static class VoiceBank
 		GD.Print($"[BattleMageMod] 语音包 [{pack.Id} / {pack.DisplayName}] 加载完成: {pack.Decks.Count} 个激活槽位，共 {num} 条语音");
 	}
 
+	/// <summary>[R7 #VIS-15] 合规收口：音频统一用 ResourceLoader 加载。</summary>
 	private static AudioStream TryLoadAudio(string path)
 	{
 		try
 		{
-			switch (Path.GetExtension(path).ToLowerInvariant())
+			if (!ResourceLoader.Exists(path))
 			{
-			case ".wav":
-				return AudioStreamWav.LoadFromFile(path, null);
-			case ".ogg":
-				return AudioStreamOggVorbis.LoadFromFile(path);
-			case ".mp3":
-				return AudioStreamMP3.LoadFromFile(path);
+				return null;
 			}
+			AudioStream stream = ResourceLoader.Load<AudioStream>(path);
+			return stream != null && GodotObject.IsInstanceValid(stream) ? stream : null;
 		}
 		catch (Exception ex)
 		{
@@ -501,7 +496,8 @@ internal static class VoiceBank
 		if (!string.Equals(Entry.Config.VoicePack, voicePackInfo.Id, StringComparison.OrdinalIgnoreCase))
 		{
 			Entry.Config.VoicePack = voicePackInfo.Id;
-			Entry.Config.Save(Entry.ModDir);
+			// [R7 #VIS-10] 合规收口：写入统一走 ModStorage。
+			Entry.Config.Save();
 		}
 		EnsurePackLoaded(voicePackInfo);
 		string text = null;
@@ -588,8 +584,6 @@ internal static class VoiceBank
 			_voicePlayer.VolumeLinear = volumeLinear;
 		}
 	}
-
-
 
 	private static AudioStreamPlayer EnsurePlayer()
 	{
