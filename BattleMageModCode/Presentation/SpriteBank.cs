@@ -248,6 +248,8 @@ internal static class SpriteBank
 			if (!_anchorResolved && root.TryGetProperty("offset_centered_false", out JsonElement offsetFalse))
 			{
 				_anchorOffset = new Vector2((float)offsetFalse[0].GetDouble(), (float)offsetFalse[1].GetDouble());
+				// [R7 #VIS-14] 锚点只解析一次：避免每次加载不同图集时重复覆盖 _anchorOffset。
+				_anchorResolved = true;
 			}
 
 			SpriteFrames frames = new SpriteFrames();

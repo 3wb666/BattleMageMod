@@ -142,14 +142,6 @@
     <AdditionalFiles Remove="battlemagemod\localization\zhs\relics.json" />
   </ItemGroup>
 	
-	<ItemGroup>
-    <!-- [R7 #VIS-15] 合规收口：ui/sfx/voices/config.json 已迁入 .pck（res:// 读取），不再散文件部署；frames 仍为旧素材。 -->
-    <ExternalModAssets Include="frames\**\*" />
-    <None Include="@(ExternalModAssets)">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </None>
-  </ItemGroup>
 
   <Target Name="CheckDependencyPaths">
     <Error Text=" Unsupported Sts2TargetVersion '$(Sts2TargetVersion)'. Use 107 or 108." Condition="'$(Sts2TargetVersion)' != '107' and '$(Sts2TargetVersion)' != '108'" />
@@ -163,11 +155,11 @@
     <Message Text="Copying .dll, manifest and external assets to mods folder." Importance="high" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/" />
     <Copy SourceFiles="BattleMageMod.json" DestinationFolder="$(ModsPath)$(MSBuildProjectName)/" />
-    <Copy SourceFiles="@(ExternalModAssets)" DestinationFiles="@(ExternalModAssets->'$(ModsPath)$(MSBuildProjectName)/%(RelativeDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ExternalModAssets)" DestinationFiles="@(ExternalModAssets->'$(ModsPath)$(MSBuildProjectName)/%(RelativeDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'@(ExternalModAssets)' != ''" />
 
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(LegacyModsPath)$(MSBuildProjectName)/" Condition="'$(LegacyModsPath)' != '' and '$(LegacyModsPath)' != '$(ModsPath)'" />
     <Copy SourceFiles="BattleMageMod.json" DestinationFolder="$(LegacyModsPath)$(MSBuildProjectName)/" Condition="'$(LegacyModsPath)' != '' and '$(LegacyModsPath)' != '$(ModsPath)'" />
-    <Copy SourceFiles="@(ExternalModAssets)" DestinationFiles="@(ExternalModAssets->'$(LegacyModsPath)$(MSBuildProjectName)/%(RelativeDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'$(LegacyModsPath)' != '' and '$(LegacyModsPath)' != '$(ModsPath)'" />
+    <Copy SourceFiles="@(ExternalModAssets)" DestinationFiles="@(ExternalModAssets->'$(LegacyModsPath)$(MSBuildProjectName)/%(RelativeDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'@(ExternalModAssets)' != '' and '$(LegacyModsPath)' != '' and '$(LegacyModsPath)' != '$(ModsPath)'" />
   </Target>
 	
   <Target Name="MirrorGodotPackToLegacyModsFolder" AfterTargets="GodotPackOnBuild;GodotPublish" Condition="'$(LegacyModsPath)' != '' and '$(LegacyModsPath)' != '$(ModsPath)' and Exists('$(ModsPath)$(MSBuildProjectName)/$(MSBuildProjectName).pck')">
