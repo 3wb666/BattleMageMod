@@ -51,12 +51,9 @@ public class ChaserBomb() : BattleMageCard(1, CardType.Attack, CardRarity.Common
     }
 }
 
-/// <summary>C-10 炫纹强压：消耗所有炫纹与集中，触发效果并对全体造成 炫纹总伤害*(集中+1)，该卡牌造成的伤害为炫纹伤害，升级后保留（R6）</summary>
+/// <summary>C-10 炫纹强压：消耗所有炫纹与集中，触发效果并对全体造成 炫纹总伤害*(集中+1)，该卡牌造成的伤害为炫纹伤害，升级后获得保留词条（R6 / R7 修复）</summary>
 public class ChaserHighPressure() : BattleMageCard(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords =>
-        IsUpgraded ? [CardKeyword.Retain] : [];
-
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var chasers = Owner.PlayerCombatState!.OrbQueue.Orbs
@@ -100,6 +97,20 @@ public class ChaserHighPressure() : BattleMageCard(1, CardType.Attack, CardRarit
 
     protected override void OnUpgrade()
     {
+        // [R7 修复] C-10 炫纹强压：升级后获得保留词条。
+        // 采用原版写法（原版 14 张「升级获得保留」的卡，如《独白》Monologue、《死神形态》ReaperForm，
+        // 均是在 OnUpgrade() 中调用 AddKeyword(CardKeyword.Retain)）。
+        //
+        // 【为什么不能写成 CanonicalKeywords => IsUpgraded ? [CardKeyword.Retain] : []】
+        // 1) 引擎的 LocalKeywords 是只求值一次、且永不失效的惰性缓存（CardModel.cs:485-497），
+        //    全类中没有任何 _keywords = null / _keywords.Clear()；
+        // 2) 升级流程 UpgradeInternal()（CardModel.cs:1888-1906）只调用 OnUpgrade() 与动态数值重算，
+        //    不会刷新关键词集合；
+        // 3) 卡牌实例化时 DeepCloneFields()（CardModel.cs:1045-1052）会直接拷贝原型的本地关键词集合，
+        //    而原型永远处于未升级状态 → 条件分支永远取不到 true → 保留词条完全失效。
+        // AddKeyword 会直接写入已缓存的集合并触发 KeywordsChanged（卡面即时刷新），
+        // 且引擎在 _isUpgrading 为 true 时不会把它记入 _keywordsAddedFromOutside，降级路径也能自洽。
+        AddKeyword(CardKeyword.Retain);
     }
 }
 

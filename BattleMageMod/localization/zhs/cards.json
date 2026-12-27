@@ -86,7 +86,7 @@
   "BATTLEMAGEMOD_MAGIC_SHIELD.title": "魔法盾",
   "BATTLEMAGEMOD_MAGIC_SHIELD.description": "获得{Block:diff()}点[gold]格挡[/gold]。回合结束时若有剩余能量，直到下回合开始受到的伤害减少25%。升级后：若本回合有剩余能量，下回合额外获得1点能量。",
   "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.title": "替身草人",
-  "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.description": "[gold]保留[/gold]。当手牌中有此牌时受到攻击，弃掉此牌并将该次攻击无效化，抽{IfUpgraded:show:2|1}张牌。",
+  "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.description": "当手牌中有此牌时受到攻击，弃掉此牌并将该次攻击无效化，抽{IfUpgraded:show:2|1}张牌。",
   "BATTLEMAGEMOD_QUICK_REBOUND.title": "受身蹲伏",
   "BATTLEMAGEMOD_QUICK_REBOUND.description": "获得{Block:diff()}点[gold]格挡[/gold]。在下回合开始前受到生命值伤害后，无效本回合内所有后续的伤害。",
   "BATTLEMAGEMOD_BACKSTEP.title": "后跳",
@@ -111,9 +111,9 @@
   "BATTLEMAGEMOD_ANTI_GRAVITY_DEVICE.title": "魔道学者支援：反重力装置",
   "BATTLEMAGEMOD_ANTI_GRAVITY_DEVICE.description": "本回合使所有敌人[gold]眩晕[/gold]1回合，且其受到的伤害减少50%。抽到此卡牌时自动打出，自动打出时消耗2点能量。",
   "BATTLEMAGEMOD_APOSTLE_INCARNATION.title": "使徒化身",
-  "BATTLEMAGEMOD_APOSTLE_INCARNATION.description": "[gold]保留[/gold]。只能在打出[gold]贝亚娜变身[/gold]后打出。最大能量+2，充能球栏位+2，清除所有负面状态并获得99层[gold]人工制品[/gold]，受到的所有伤害减少{IfUpgraded:show:30|20}%，将一张[gold]一骑当千碎霸[/gold]加入手牌。在使徒化身期间，每回合开始获得一张状态牌[gold]不顾一切[/gold]。本回合击中次数超过15时费用变为0。",
+  "BATTLEMAGEMOD_APOSTLE_INCARNATION.description": "只能在打出[gold]贝亚娜变身[/gold]后打出。最大能量+2，充能球栏位+2，清除所有负面状态并获得99层[gold]人工制品[/gold]，受到的所有伤害减少{IfUpgraded:show:30|20}%，将一张[gold]一骑当千碎霸[/gold]加入手牌。在使徒化身期间，每回合开始获得一张状态牌[gold]不顾一切[/gold]。本回合击中次数超过15时费用变为0。",
   "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.title": "一骑当千碎霸",
-  "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.description": "[gold]保留[/gold]。对所有敌人造成{Damage:diff()}点伤害（每消耗1张[gold]不顾一切[/gold]，伤害提高{IfUpgraded:show:150|100}%）并使其[gold]眩晕[/gold]1回合。消耗战斗牌组中的所有[gold]不顾一切[/gold]，每消耗1张对自己造成10点伤害。打出后解除[gold]使徒化身[/gold]与[gold]贝亚娜变身[/gold]增益，并将一张贝亚娜变身与一张使徒化身加入手牌。",
+  "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.description": "对所有敌人造成{Damage:diff()}点伤害（每消耗1张[gold]不顾一切[/gold]，伤害提高{IfUpgraded:show:150|100}%）并使其[gold]眩晕[/gold]1回合。消耗战斗牌组中的所有[gold]不顾一切[/gold]，每消耗1张对自己造成10点伤害。打出后解除[gold]使徒化身[/gold]与[gold]贝亚娜变身[/gold]增益，并将一张贝亚娜变身与一张使徒化身加入手牌。",
   "BATTLEMAGEMOD_RESURRECTION_POTION_CARD.title": "复活药水",
   "BATTLEMAGEMOD_RESURRECTION_POTION_CARD.description": "打出后将此牌从卡组中移除。本场战斗阵亡时复活，回复25%最大生命值，获得1点能量并抽1张牌。",
   "BATTLEMAGEMOD_ABYSS_GRIND.title": "刷深渊",
@@ -144,7 +144,7 @@
   "BATTLEMAGEMOD_STRENGTH_FRENZY.title": "力量狂暴",
   "BATTLEMAGEMOD_STRENGTH_FRENZY.description": "自身每拥有1种[gold]增益BUFF[/gold]，对自己造成5点伤害，增加1点[gold]力量[/gold]。",
   "BATTLEMAGEMOD_CHASER_ENERGY.title": "炫纹能量",
-  "BATTLEMAGEMOD_CHASER_ENERGY.description": "[gold]保留[/gold]。消耗{IfUpgraded:show:1|2}个充能栏位中的[gold]炫纹[/gold]，回复1点能量，抽1张牌。",
+  "BATTLEMAGEMOD_CHASER_ENERGY.description": "消耗{IfUpgraded:show:1|2}个充能栏位中的[gold]炫纹[/gold]，回复1点能量，抽1张牌。",
   "BATTLEMAGEMOD_DISREGARD_ALL.title": "不顾一切",
-  "BATTLEMAGEMOD_DISREGARD_ALL.description": "[gold]保留[/gold]。不可打出。卡组中每有1张[gold]不顾一切[/gold]，使生命上限减少10点。"
+  "BATTLEMAGEMOD_DISREGARD_ALL.description": "卡组中每有1张[gold]不顾一切[/gold]，使生命上限减少10点。"
 }

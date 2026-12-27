@@ -86,7 +86,7 @@
   "BATTLEMAGEMOD_MAGIC_SHIELD.title": "Mana Shield",
   "BATTLEMAGEMOD_MAGIC_SHIELD.description": "Gain {Block:diff()} [gold]Block[/gold]. If you have Energy left at the end of turn, take 25% less damage until the start of your next turn. Upgraded: if you have Energy left this turn, gain 1 extra Energy next turn.",
   "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.title": "Substitute Grass Figurine",
-  "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.description": "[gold]Retain[/gold]. When you are attacked while this is in your hand, discard this and negate that attack. Draw {IfUpgraded:show:2|1} cards.",
+  "BATTLEMAGEMOD_SUBSTITUTE_GRASS_FIGURINE.description": "When you are attacked while this is in your hand, discard this and negate that attack. Draw {IfUpgraded:show:2|1} cards.",
   "BATTLEMAGEMOD_QUICK_REBOUND.title": "Quick Rebound",
   "BATTLEMAGEMOD_QUICK_REBOUND.description": "Gain {Block:diff()} [gold]Block[/gold]. After losing HP before the start of your next turn, negate all further damage this turn.",
   "BATTLEMAGEMOD_BACKSTEP.title": "Backstep",
@@ -111,9 +111,9 @@
   "BATTLEMAGEMOD_ANTI_GRAVITY_DEVICE.title": "Witch Support: Anti-Gravity Device",
   "BATTLEMAGEMOD_ANTI_GRAVITY_DEVICE.description": "This turn, [gold]Stun[/gold] ALL enemies for 1 turn and make them take 50% less damage. Automatically played when drawn; automatically playing it costs 2 Energy.",
   "BATTLEMAGEMOD_APOSTLE_INCARNATION.title": "Apostilize",
-  "BATTLEMAGEMOD_APOSTLE_INCARNATION.description": "[gold]Retain[/gold]. Can only be played after playing [gold]Teana Transformation[/gold]. Gain +2 max Energy and +2 Orb slots, remove all your debuffs and gain 99 [gold]Artifact[/gold], take {IfUpgraded:show:30|20}% less damage from all sources, and add a [gold]Quasar Explosion[/gold] to your hand. While Apostilize is active, gain a [gold]Disregard All[/gold] Status card at the start of each turn. If you have hit enemies more than 15 times this turn, this costs 0.",
+  "BATTLEMAGEMOD_APOSTLE_INCARNATION.description": "Can only be played after playing [gold]Teana Transformation[/gold]. Gain +2 max Energy and +2 Orb slots, remove all your debuffs and gain 99 [gold]Artifact[/gold], take {IfUpgraded:show:30|20}% less damage from all sources, and add a [gold]Quasar Explosion[/gold] to your hand. While Apostilize is active, gain a [gold]Disregard All[/gold] Status card at the start of each turn. If you have hit enemies more than 15 times this turn, this costs 0.",
   "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.title": "Quasar Explosion",
-  "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.description": "[gold]Retain[/gold]. Deal {Damage:diff()} damage to ALL enemies (increased by {IfUpgraded:show:150|100}% for each [gold]Disregard All[/gold] consumed) and [gold]Stun[/gold] them for 1 turn. Consume all [gold]Disregard All[/gold] cards in your combat piles, losing 10 HP for each one consumed. After playing, remove [gold]Apostilize[/gold] and [gold]Teana Transformation[/gold], and add a [gold]Teana Transformation[/gold] and an [gold]Apostilize[/gold] to your hand.",
+  "BATTLEMAGEMOD_ONE_MAN_ARMY_SHATTER.description": "Deal {Damage:diff()} damage to ALL enemies (increased by {IfUpgraded:show:150|100}% for each [gold]Disregard All[/gold] consumed) and [gold]Stun[/gold] them for 1 turn. Consume all [gold]Disregard All[/gold] cards in your combat piles, losing 10 HP for each one consumed. After playing, remove [gold]Apostilize[/gold] and [gold]Teana Transformation[/gold], and add a [gold]Teana Transformation[/gold] and an [gold]Apostilize[/gold] to your hand.",
   "BATTLEMAGEMOD_RESURRECTION_POTION_CARD.title": "Resurrection Potion",
   "BATTLEMAGEMOD_RESURRECTION_POTION_CARD.description": "Remove this card from your deck after playing. When you die in this combat, revive with 25% of your Max HP, gain 1 Energy, and draw 1 card.",
   "BATTLEMAGEMOD_ABYSS_GRIND.title": "Abyss Grind",
@@ -144,7 +144,7 @@
   "BATTLEMAGEMOD_STRENGTH_FRENZY.title": "Strength Frenzy",
   "BATTLEMAGEMOD_STRENGTH_FRENZY.description": "For each type of [gold]Buff[/gold] you have, lose 5 HP and gain 1 [gold]Strength[/gold].",
   "BATTLEMAGEMOD_CHASER_ENERGY.title": "Chaser Energy",
-  "BATTLEMAGEMOD_CHASER_ENERGY.description": "[gold]Retain[/gold]. Consume {IfUpgraded:show:1|2} [gold]Chasers[/gold] from your Orb slots, gain 1 Energy and draw 1 card.",
+  "BATTLEMAGEMOD_CHASER_ENERGY.description": "Consume {IfUpgraded:show:1|2} [gold]Chasers[/gold] from your Orb slots, gain 1 Energy and draw 1 card.",
   "BATTLEMAGEMOD_DISREGARD_ALL.title": "Disregard All",
-  "BATTLEMAGEMOD_DISREGARD_ALL.description": "[gold]Retain[/gold]. Unplayable. For each [gold]Disregard All[/gold] in your deck, reduce your Max HP by 10."
+  "BATTLEMAGEMOD_DISREGARD_ALL.description": "For each [gold]Disregard All[/gold] in your deck, reduce your Max HP by 10."
 }

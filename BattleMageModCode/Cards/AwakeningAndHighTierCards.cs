@@ -181,7 +181,7 @@ public class ChaserCluster() : BattleMageCard(2, CardType.Skill, CardRarity.Rare
     }
 }
 
-/// <summary>T-01 斗神意志（衍生）：每击中3次获得1点临时力量、敏捷与集中（下回合结束消失）；升级后每击中6次抽1张牌（R6）</summary>
+/// <summary>T-01 斗神意志（衍生）：每击中3次获得1点临时力量、敏捷与集中（下回合开始时消失）；升级后每击中6次抽1张牌（R6）</summary>
 public class BattleWill() : BattleMageTokenCard(0, CardType.Power, CardRarity.Token, TargetType.Self)
 {
     
