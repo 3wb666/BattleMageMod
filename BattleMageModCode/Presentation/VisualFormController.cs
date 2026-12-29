@@ -23,7 +23,7 @@ internal enum BattleMageVisualForm
 }
 
 /// <summary>[R7 #VIS-12] 三态互斥视觉状态机与《变身贝亚娜》特效控制。</summary>
-internal static class VisualFormController
+internal static partial class VisualFormController
 {
 	// [R7 #VIS-12] 变身特效定稿参数
 	private static readonly Color GlowColor = new Color(1.0f, 0.7215686f, 0.3019608f);
@@ -54,6 +54,8 @@ internal static class VisualFormController
 		public BattleMageVisualForm Form = BattleMageVisualForm.Normal;
 
 		public bool IntroPlaying;
+        public int AnimEpoch;
+        public int IntroEpoch;
 
 		public bool Attached;
 
@@ -138,7 +140,7 @@ internal static class VisualFormController
 			return;
 		}
 		FormState state = GetOrCreateState(sprite);
-		if (state.IntroPlaying)
+		if (state.IntroPlaying || state.Form != BattleMageVisualForm.Normal || sprite.Animation != SpriteBank.AnimIdle || BattleMageAnim.IsFallen(sprite))
 		{
 			return;
 		}
@@ -148,29 +150,47 @@ internal static class VisualFormController
 			return;
 		}
 		state.IntroPlaying = true;
-		sprite.SpriteFrames = intro;
+        state.IntroEpoch = ++state.AnimEpoch;
+        sprite.Stop();
+        sprite.SpriteFrames = intro;
 		sprite.Play(new StringName(SpriteBank.AnimIntro), 1f, false);
 		GD.Print("[BattleMageMod] 开场动画 19A_001 开始播放");
 	}
 
 	/// <summary>[R7 #VIS-2] 两级按需加载：玩家出牌或受击时中断开场动画并切回 normal/ 帧集。</summary>
 	internal static void EnsureNormalFrames(AnimatedSprite2D? sprite)
+    {
+        if (sprite == null || !GodotObject.IsInstanceValid(sprite)) return;
+        if (!States.TryGetValue(((GodotObject)sprite).GetInstanceId(), out var state)) return;
+        ++state.AnimEpoch;
+        if (!state.IntroPlaying) return;
+        state.IntroPlaying = false;
+        var frames = state.Form == BattleMageVisualForm.Apostle ? SpriteBank.GetAwakenedFrames() : SpriteBank.GetNormalFrames();
+        if (frames != null) sprite.SpriteFrames = frames;
+        SpriteBank.ReleaseIntro();
+    }
+
+    internal static bool FinishIntro(AnimatedSprite2D sprite)
+    {
+        if (!States.TryGetValue(((GodotObject)sprite).GetInstanceId(), out var state)
+            || !state.IntroPlaying || state.IntroEpoch != state.AnimEpoch || sprite.Animation != SpriteBank.AnimIntro) return false;
+        BattleMageAnim.PlayIdle(sprite);
+        return true;
+    }
+
+	/// <summary>[R7 #VIS-15] 形态变身动作（19A_500 / 19A_026）是否正在播放：用于阻止其它动作覆盖变身演出。</summary>
+	internal static bool IsFormActionPlaying(AnimatedSprite2D? sprite)
 	{
 		if (sprite == null || !GodotObject.IsInstanceValid(sprite))
 		{
-			return;
+			return false;
 		}
-		if (!States.TryGetValue(((GodotObject)sprite).GetInstanceId(), out FormState? state) || !state.IntroPlaying)
+		if (!sprite.IsPlaying())
 		{
-			return;
+			return false;
 		}
-		state.IntroPlaying = false;
-		SpriteFrames? normal = SpriteBank.GetNormalFrames();
-		if (normal != null)
-		{
-			sprite.SpriteFrames = normal;
-		}
-		SpriteBank.ReleaseIntro();
+		StringName anim = sprite.Animation;
+		return anim == SpriteBank.AnimBellatrix || anim == SpriteBank.AnimApostle;
 	}
 
 	internal static bool IsIntroPlaying(AnimatedSprite2D? sprite)
@@ -475,8 +495,9 @@ internal static class VisualFormController
 		{
 			state = new FormState();
 			States[id] = state;
+            ((Node)sprite).TreeExited += () => { ++state.AnimEpoch; States.Remove(id); Callable.From(() => { if (!HasLiveSprites) SpriteBank.ReleaseAll(); }).CallDeferred(); };
 		}
 		state.Sprite = sprite;
-		return state;
+        return state;
 	}
 }

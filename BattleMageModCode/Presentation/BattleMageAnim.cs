@@ -56,9 +56,15 @@ internal static class BattleMageAnim
 		}
 	}
 
-	internal static void PlayIdle(AnimatedSprite2D sprite)
+	internal static void PlayIdle(AnimatedSprite2D sprite, bool force = false)
 	{
 		if (sprite == null || !GodotObject.IsInstanceValid(sprite) || IsFallen(sprite))
+		{
+			return;
+		}
+		// [R7 #VIS-15] 形态变身动作（19A_500 / 19A_026）播放期间不回待机，避免打断变身演出；
+		// force=true 用于动画自然播完后的强制回待机（此时动画已停止，不会被此处的保护挡住）。
+		if (!force && VisualFormController.IsFormActionPlaying(sprite))
 		{
 			return;
 		}
@@ -109,7 +115,8 @@ internal static class BattleMageAnim
 		{
 			return;
 		}
-		SpriteFrames spriteFrames = sprite.SpriteFrames;
+		VisualFormController.EnsureNormalFrames(sprite);
+        SpriteFrames spriteFrames = sprite.SpriteFrames;
 		if (spriteFrames != null && spriteFrames.HasAnimation("19A_082"))
 		{
 			bool flag = IsFallen(sprite);
@@ -165,7 +172,15 @@ internal static class BattleMageAnim
 		{
 			return;
 		}
-		SpriteFrames spriteFrames = sprite.SpriteFrames;
+		// [R7 #VIS-15] 形态变身动作（19A_500 / 19A_026）播放期间不补播施法动作：
+		// 能力牌结算完毕后 Hook.AfterCardPlayed 会补播 19A_220/19A_501，若不拦截，
+		// 《变身贝亚娜》《使徒化身》的变身动作会被立刻覆盖，19A_500 第 6 帧的特效也永远不会触发。
+		if (VisualFormController.IsFormActionPlaying(sprite))
+		{
+			return;
+		}
+		VisualFormController.EnsureNormalFrames(sprite);
+        SpriteFrames spriteFrames = sprite.SpriteFrames;
 		if (spriteFrames != null)
 		{
 			CombatMotionController.SnapHomeImmediate(sprite);
@@ -186,7 +201,8 @@ internal static class BattleMageAnim
 		{
 			return;
 		}
-		SpriteFrames spriteFrames = sprite.SpriteFrames;
+		VisualFormController.EnsureNormalFrames(sprite);
+        SpriteFrames spriteFrames = sprite.SpriteFrames;
 		if (spriteFrames == null)
 		{
 			return;
@@ -220,6 +236,11 @@ internal static class BattleMageAnim
 			return;
 		case "Cast":
 		{
+			// [R7 #VIS-15] 变身演出期间不播施法动作：否则《变身贝亚娜》《使徒化身》的变身动作会被立刻覆盖。
+			if (VisualFormController.IsFormActionPlaying(sprite))
+			{
+				return;
+			}
 			string text2 = CombatMotionController.TryResolveCardOverrideForCreature(creatureNode?.Entity, spriteFrames);
 			if (!string.IsNullOrEmpty(text2) && CombatMotionController.IsSpecialAttackOverrideAnim(text2))
 			{
@@ -234,6 +255,11 @@ internal static class BattleMageAnim
 			return;
 		}
 		case "PowerUp":
+			// [R7 #VIS-15] 变身演出期间不补播能力牌施法动作。
+			if (VisualFormController.IsFormActionPlaying(sprite))
+			{
+				return;
+			}
 			PlayRandomCast(sprite, playVoice: true);
 			return;
 		}
@@ -247,6 +273,11 @@ internal static class BattleMageAnim
 		}
 		else if (text.IndexOf("cast", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("power", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
+			// [R7 #VIS-15] 变身演出期间不补播施法动作。
+			if (VisualFormController.IsFormActionPlaying(sprite))
+			{
+				return;
+			}
 			PlayRandomCast(sprite, text.IndexOf("power", StringComparison.OrdinalIgnoreCase) >= 0);
 		}
 		else if (text.IndexOf("hit", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("hurt", StringComparison.OrdinalIgnoreCase) >= 0)

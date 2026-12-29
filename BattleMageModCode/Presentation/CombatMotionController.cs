@@ -133,7 +133,13 @@ internal static class CombatMotionController
 		return new Vector2(Entry.Config.OffsetX * num, Entry.Config.OffsetY);
 	}
 
-	private static Vector2 GetAbsScale()
+	internal static bool IsBusy(AnimatedSprite2D sprite)
+    {
+        return Sessions.TryGetValue(((GodotObject)sprite).GetInstanceId(), out var session)
+            && session.Phase != MotionPhase.IdleHome;
+    }
+
+    private static Vector2 GetAbsScale()
 	{
 		float num = MathF.Abs(Entry.Config.Scale);
 		return new Vector2(num, num);
@@ -627,6 +633,8 @@ internal static class CombatMotionController
 
 	internal static void HandleAttackTrigger(NCreature creatureNode, AnimatedSprite2D sprite, string triggerName, bool isHeavy)
 	{
+        if (sprite == null || !GodotObject.IsInstanceValid(sprite)) return;
+        VisualFormController.EnsureNormalFrames(sprite);
 		Creature creature = creatureNode?.Entity;
 		PreparedAttackInfo preparedAttackInfo = null;
 		if (creature != null && PreparedAttacks.TryGetValue(creature, out var value))
@@ -1261,7 +1269,8 @@ internal static class CombatMotionController
 	{
 		if (sprite != null && GodotObject.IsInstanceValid(sprite) && !BattleMageAnim.IsFallen(sprite))
 		{
-			SnapHomeImmediate(sprite);
+			VisualFormController.EnsureNormalFrames(sprite);
+            SnapHomeImmediate(sprite);
 			string animName = ((sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("19A_060")) ? "19A_060" : "19A_040");
 			BattleMageAnim.PlayOneShot(sprite, animName);
 			ActionSfxBank.TryPlayExactOnly("41_hurt_hit");

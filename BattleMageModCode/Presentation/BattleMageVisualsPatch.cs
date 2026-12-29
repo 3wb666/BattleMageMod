@@ -54,13 +54,15 @@ public static class BattleMageVisualsPatch
 			{
 				if (GodotObject.IsInstanceValid(sprite) && sprite.SpriteFrames != null)
 				{
-					StringName animation = sprite.Animation;
+					if (VisualFormController.FinishIntro(sprite)) return;
+                StringName animation = sprite.Animation;
 					if (animation != SpriteBank.AnimDie
 						&& !BattleMageAnim.IsFallen(sprite)
 						&& !CombatMotionController.OnAnimationFinished(sprite)
 						&& !sprite.SpriteFrames.GetAnimationLoop(animation))
 					{
-						BattleMageAnim.PlayIdle(sprite);
+						// [R7 #VIS-15] 动画播完后强制回待机（force 绕过变身动作保护，避免卡在末帧）。
+						BattleMageAnim.PlayIdle(sprite, force: true);
 					}
 				}
 			};

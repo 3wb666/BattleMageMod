@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using Godot;
 using STS2RitsuLib;
@@ -34,13 +35,10 @@ internal static class SkinSettings
 							"skin_color",
 							ModSettingsText.Literal("皮肤配色"),
 							SkinBinding(),
-							new[]
-							{
-								new ModSettingsChoiceOption<string>(SpriteBank.SkinColor01, ModSettingsText.Literal("color01（红发原皮）")),
-								new ModSettingsChoiceOption<string>(SpriteBank.SkinColor02, ModSettingsText.Literal("color02（官方换色 2）")),
-								new ModSettingsChoiceOption<string>(SpriteBank.SkinColor06, ModSettingsText.Literal("color06（官方换色 6）"))
-							},
-							ModSettingsText.Literal("切换配色后会立即释放旧皮肤缓存并载入新皮肤；awakened 帧集在《使徒化身》触发时才按需载入。"),
+							new[] { (SpriteBank.SkinColor01, "color01（红发原皮）"), (SpriteBank.SkinColor02, "color02（官方换色 2）"), (SpriteBank.SkinColor06, "color06（官方换色 6）") }
+                                .Where(option => SpriteBank.HasSet(option.Item1, SpriteBank.FormNormal))
+                                .Select(option => new ModSettingsChoiceOption<string>(option.Item1, ModSettingsText.Literal(option.Item2))).ToArray(),
+                            ModSettingsText.Literal("切换配色后会立即释放旧皮肤缓存并载入新皮肤；awakened 帧集在《使徒化身》触发时才按需载入。"),
 							ModSettingsChoicePresentation.Dropdown);
 					});
 				},
@@ -63,18 +61,5 @@ internal static class SkinSettings
 			SaveScope.Global);
 	}
 
-	private static void ApplySkin(string skinId)
-	{
-		string normalized = SpriteBank.NormalizeSkin(skinId);
-		if (string.Equals(Entry.Config.Skin, normalized, StringComparison.Ordinal))
-		{
-			return;
-		}
-		Entry.Config.Skin = normalized;
-		// [R7 #VIS-1] 皮肤切换：立即释放旧皮肤缓存，再由战斗中的表现层重新载入新皮肤。
-		SpriteBank.SwitchSkin(normalized);
-		VisualFormController.ResyncAll();
-		Entry.Config.Save();
-		GD.Print("[BattleMageMod] 皮肤切换为 " + normalized);
-	}
+	private static void ApplySkin(string skinId) => SkinSwitchController.TrySwitch(skinId, true);
 }

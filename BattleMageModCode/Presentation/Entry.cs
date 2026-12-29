@@ -12,6 +12,7 @@ internal static class Entry
         Config = ModConfig.Load();
         // [R7 #VIS-1] 皮肤切换：按配置初始化当前配色。
         SpriteBank.Initialize(Config.Skin);
+        Config.Skin = SpriteBank.ActiveSkin;
         // [R7 #VIS-1] 皮肤切换：注册 Mod 设置页（皮肤配色下拉）。
         SkinSettings.Register();
         // [R7 #VIS-15] 合规收口：ui/ sfx/ voices/ 全部改由 res:// 加载。

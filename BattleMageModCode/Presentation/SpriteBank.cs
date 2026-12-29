@@ -84,9 +84,12 @@ internal static class SpriteBank
 
 	private static SpriteFrames? _introFrames;
 
-	private static Vector2 _anchorOffset = new Vector2(-305f, -420.66f);
+	private static Vector2 _anchorOffset = new Vector2(-305.0023536f, -420.6614708f);
 
+	// [R7 #VIS-15] 锚点是否已从 atlas_meta.json 解析（换色时重置，按新图集重新取值）。
 	private static bool _anchorResolved;
+
+	
 
 	/// <summary>[R7 #VIS-1] 皮肤切换：切换配色后触发，战斗中的表现层据此重建帧集。</summary>
 	internal static event Action? SkinChanged;
@@ -99,7 +102,9 @@ internal static class SpriteBank
 	internal static void Initialize(string skinId)
 	{
 		_activeSkin = NormalizeSkin(skinId);
-		_anchorResolved = false;
+        if (!HasSet(_activeSkin, FormNormal)) _activeSkin = SkinColor01;
+        _anchorResolved = false;
+		
 		ReleaseAll();
 	}
 
@@ -146,10 +151,7 @@ internal static class SpriteBank
 	/// <summary>[R7 #VIS-2] 两级按需加载：intro/ 仅 color01 提供，战斗开始时按需播放一次。</summary>
 	internal static SpriteFrames? GetIntroFrames()
 	{
-		if (_activeSkin != SkinColor01)
-		{
-			return null;
-		}
+		if (!HasSet(_activeSkin, FormIntro)) return null;
 		if (IsAlive(_introFrames))
 		{
 			return _introFrames;
@@ -159,37 +161,53 @@ internal static class SpriteBank
 	}
 
 	/// <summary>[R7 #VIS-2] 两级按需加载：解除变身或战斗结束时释放 awakened/，显存回到 1 套。</summary>
-	internal static void ReleaseAwakened()
-	{
-		DisposeFrames(ref _awakenedFrames);
-	}
+    internal static void ReleaseAwakened()
+    {
+        var old = _awakenedFrames; _awakenedFrames = null; DeferRelease(old);
+    }
+    internal static void ReleaseIntro()
+    {
+        var old = _introFrames; _introFrames = null; DeferRelease(old);
+    }
+    internal static void ReleaseAll()
+    {
+        var old = new[] { _normalFrames, _awakenedFrames, _introFrames };
+        _normalFrames = _awakenedFrames = _introFrames = null;
+        DeferRelease(old);
+    }
+    private static void DeferRelease(object? previous)
+    {
+        if (previous == null) return;
+        Callable.From(() =>
+        {
+            if (Engine.GetMainLoop() is not SceneTree tree) return;
+            void NextFrame() { tree.ProcessFrame -= NextFrame; GC.KeepAlive(previous); }
+            tree.ProcessFrame += NextFrame;
+        }).CallDeferred();
+    }
 
-	internal static void ReleaseIntro()
-	{
-		DisposeFrames(ref _introFrames);
-	}
+	internal static bool HasSet(string skin, string form) =>
+        FileAccess.FileExists($"res://skins/{skin}/{form}/atlas_meta.json");
 
-	internal static void ReleaseAll()
-	{
-		DisposeFrames(ref _awakenedFrames);
-		DisposeFrames(ref _introFrames);
-		DisposeFrames(ref _normalFrames);
-	}
+    internal static SpriteFrames? Prepare(string skin, string form)
+    {
+        var frames = HasSet(skin, form) ? LoadSet(skin, form) : null;
+        string required = form == FormIntro ? AnimIntro : AnimIdle;
+        return frames != null && frames.HasAnimation(required) && frames.GetFrameCount(required) > 0 ? frames : null;
+    }
 
-	/// <summary>[R7 #VIS-1] 皮肤切换：切换配色后立即释放旧皮肤缓存并加载新皮肤，确保运行中永不驻留两套 normal/。</summary>
-	internal static void SwitchSkin(string skinId)
-	{
-		string next = NormalizeSkin(skinId);
-		if (next == _activeSkin)
-		{
-			return;
-		}
-		_activeSkin = next;
-		_anchorResolved = false;
-		ReleaseAll();
-		GD.Print("[BattleMageMod] 皮肤切换: " + next);
-		SkinChanged?.Invoke();
-	}
+    internal static void Install(string skin, SpriteFrames? normal, SpriteFrames? awakened, SpriteFrames? intro)
+    {
+        var previous = new[] { _normalFrames, _awakenedFrames, _introFrames };
+        _activeSkin = skin;
+        _anchorResolved = false;
+        _normalFrames = normal;
+        _awakenedFrames = awakened;
+        _introFrames = intro;
+        // Keep the old wrappers alive until the replacement has reached the scene tree.
+        DeferRelease(previous);
+        SkinChanged?.Invoke();
+    }
 
 	private static void DisposeFrames(ref SpriteFrames? frames)
 	{
@@ -244,11 +262,10 @@ internal static class SpriteBank
 				return null;
 			}
 
-			// [R7 #VIS-5] 显示偏移：Centered=false 时使用 offset_centered_false。
+			// [R7 #VIS-15] 显示偏移：以 atlas_meta.json 的 offset_centered_false 为准（Centered=false 语义），不硬编码。
 			if (!_anchorResolved && root.TryGetProperty("offset_centered_false", out JsonElement offsetFalse))
 			{
 				_anchorOffset = new Vector2((float)offsetFalse[0].GetDouble(), (float)offsetFalse[1].GetDouble());
-				// [R7 #VIS-14] 锚点只解析一次：避免每次加载不同图集时重复覆盖 _anchorOffset。
 				_anchorResolved = true;
 			}
 
@@ -328,6 +345,7 @@ internal static class SpriteBank
 			try
 			{
 				// [R7 #VIS-6] 图集页用 ResourceLoader 加载；CacheMode.Ignore 避免写入资源缓存，释放后显存可回收。
+				// [R7 #VIS-15] 仍用 CacheMode.Ignore：纹理不写入资源缓存，释放 SpriteFrames 后显存才能回收。
 				Texture2D texture = ResourceLoader.Load<Texture2D>(path, "", ResourceLoader.CacheMode.Ignore);
 				if (texture != null && GodotObject.IsInstanceValid(texture))
 				{
@@ -340,7 +358,7 @@ internal static class SpriteBank
 			{
 				GD.PrintErr("[BattleMageMod] 图集页加载异常 " + path + ": " + ex.Message);
 			}
-			sheets.Add(null!);
+			return new List<Texture2D>();
 		}
 		return sheets;
 	}
