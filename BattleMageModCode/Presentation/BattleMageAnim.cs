@@ -10,7 +10,7 @@ internal static class BattleMageAnim
 
 	private static readonly StringName MetaFallen = new StringName("bm_fallen");
 
-	private static readonly ActionDeck AttackDeck = new ActionDeck("19A_200", "19A_210", "19A_330");
+	private static readonly ActionDeck AttackDeck = new ActionDeck("19A_200", "19A_330");
 
 	private static readonly ActionDeck MultiHitAttackDeck = new ActionDeck("19A_200", "19A_210");
 

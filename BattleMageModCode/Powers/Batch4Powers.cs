@@ -149,39 +149,6 @@ public class ApostleFreeCastPower : BattleMagePower
     }
 }
 
-/// <summary>U-13 复活药水：濒死时免死，回复25%最大生命值，获得1点能量并抽1张牌</summary>
-public class ResurrectionPotionPower : BattleMagePower
-{
-    private bool _triggered;
-
-    public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.None;
-
-    public override bool ShouldDie(Creature creature)
-    {
-        return creature != Owner || _triggered;
-    }
-
-    public override async Task AfterPreventingDeath(Creature creature)
-    {
-        if (creature != Owner || _triggered)
-            return;
-
-        _triggered = true;
-        var player = Owner.Player;
-        await PowerCmd.Remove(this);
-
-        decimal healAmount = Math.Max(1m, Math.Ceiling(Owner.MaxHp * 0.25m));
-        await CreatureCmd.Heal(Owner, healAmount);
-
-        if (player != null)
-        {
-            await PlayerCmd.GainEnergy(1m, player);
-            await CardPileCmd.Draw(new BlockingPlayerChoiceContext(), 1m, player);
-        }
-    }
-}
-
 /// <summary>R-11 复活币：濒死时免死，回复100%最大生命值，获得3点能量并抽5张牌，并从打出者卡组移除该牌</summary>
 public class ResurrectionCoinPower : BattleMagePower
 {

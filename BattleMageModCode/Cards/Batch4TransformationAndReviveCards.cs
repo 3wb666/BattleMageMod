@@ -215,25 +215,6 @@ public class OneManArmyShatter() : BattleMageTokenCard(0, CardType.Attack, CardR
 }
 
 /// <summary>
-/// U-13 复活药水（罕见 / 技能 / 0费 / 自身）：
-/// 打出此牌后从卡组中移除，本场战斗阵亡时回复25%生命，回复1点能量并抽一张牌。
-/// </summary>
-public class ResurrectionPotionCard() : BattleMageCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
-{
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-
-    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
-    {
-        await CardPileCmd.RemoveFromDeck(this);
-        await PowerCmd.Apply<ResurrectionPotionPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
-    }
-
-    protected override void OnUpgrade()
-    {
-    }
-}
-
-/// <summary>
 /// U-19 刷深渊（罕见 / 技能 / 1费 / 单体 / 消耗）：
 /// 选择一名敌人，使其最大血量翻倍并回满生命，力量+15。击杀后战斗结束按概率获得金币或遗物。
 /// </summary>

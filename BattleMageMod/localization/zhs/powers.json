@@ -57,8 +57,6 @@
   "BATTLEMAGEMOD_APOSTLE_INCARNATION_POWER.description": "受到的所有伤害减少{Amount}%。",
   "BATTLEMAGEMOD_APOSTLE_FREE_CAST_POWER.title": "使徒能量",
   "BATTLEMAGEMOD_APOSTLE_FREE_CAST_POWER.description": "本回合可以无视前置条件免费打出[gold]使徒化身[/gold]。",
-  "BATTLEMAGEMOD_RESURRECTION_POTION_POWER.title": "复活药水",
-  "BATTLEMAGEMOD_RESURRECTION_POTION_POWER.description": "本场战斗阵亡时免死，回复25%最大生命值，获得1点能量并抽1张牌。",
   "BATTLEMAGEMOD_RESURRECTION_COIN_POWER.title": "复活币",
   "BATTLEMAGEMOD_RESURRECTION_COIN_POWER.description": "本场战斗死亡时复活并回复100%最大生命值，获得3点能量并抽5张牌。",
   "BATTLEMAGEMOD_ABYSS_TARGET_POWER.title": "深渊恶魔",

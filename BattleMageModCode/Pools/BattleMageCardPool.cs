@@ -68,8 +68,7 @@ public class BattleMageCardPool : CardPoolModel
           　ModelDb.Card<EnhancedMagicShield>(),     // U-08 强化魔法盾
   　　      ModelDb.Card<CounterStrike>(),           // U-11 破招
    　　     ModelDb.Card<PoleMastery>(),             // U-16 棍棒精通
-    　　    ModelDb.Card<BattleIntuition>(),         // U-20 战斗直觉
-            ModelDb.Card<ResurrectionPotionCard>(), // U-13 复活药水
+            ModelDb.Card<BattleIntuition>(),         // U-20 战斗直觉
             ModelDb.Card<AbyssGrind>(),             // U-19 刷深渊
                         ModelDb.Card<ChaserCorrosion>(),         // U-21 炫纹腐蚀
                         ModelDb.Card<BattleForesight>(),         // U-22 战斗预知

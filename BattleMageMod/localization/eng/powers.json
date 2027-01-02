@@ -57,8 +57,6 @@
   "BATTLEMAGEMOD_APOSTLE_INCARNATION_POWER.description": "Takes {Amount}% less damage from all sources.",
   "BATTLEMAGEMOD_APOSTLE_FREE_CAST_POWER.title": "Apostle Energy",
   "BATTLEMAGEMOD_APOSTLE_FREE_CAST_POWER.description": "This turn, you can play [gold]Apostilize[/gold] for free, ignoring its requirements.",
-  "BATTLEMAGEMOD_RESURRECTION_POTION_POWER.title": "Resurrection Potion",
-  "BATTLEMAGEMOD_RESURRECTION_POTION_POWER.description": "When you would die in this combat, survive, heal 25% of your Max HP, gain 1 Energy, and draw 1 card.",
   "BATTLEMAGEMOD_RESURRECTION_COIN_POWER.title": "Resurrection Coin",
   "BATTLEMAGEMOD_RESURRECTION_COIN_POWER.description": "When you die in this combat, revive with 100% of your Max HP, gain 3 Energy, and draw 5 cards.",
   "BATTLEMAGEMOD_ABYSS_TARGET_POWER.title": "Abyss Demon",
