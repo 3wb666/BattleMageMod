@@ -81,7 +81,7 @@ public sealed class ModConfig
 		["MeteorThunderCombo"] = SpriteBank.AnimMeteorStrike,
 		// 星纹陨爆 / 天地碎霸 / 一骑当千碎霸
 		["StarChaserMeteor"] = SpriteBank.AnimShatter,
-		["QuasarExplosion"] = SpriteBank.AnimShatter,
+		["QuasarExplosion"] = SpriteBank.AnimAttackB,
 		["OneManArmyShatter"] = SpriteBank.AnimShatter,
 		// 鞭挞
 		["Lash"] = SpriteBank.AnimLash,
@@ -146,10 +146,21 @@ public sealed class ModConfig
 	public float ActionSfxVolume { get; set; } = 0.9f;
 
 	/// <summary>[R7 #VIS-9] 合规收口：读取 res://config.json（Godot FileAccess，不再使用 System.IO）。</summary>
+	// [开发配置] 启动时以出厂配置同步卡牌动作，保留存档中的其他设置。发布前可关闭。
+	private const bool SyncCardAnimOverridesFromRes = true;
+
 	public static ModConfig Load()
 	{
 		ModConfig? stored = ModConfigStore.Load();
 		ModConfig config = stored ?? ParseResConfig() ?? new ModConfig();
+		if (SyncCardAnimOverridesFromRes && stored != null)
+		{
+			Dictionary<string, string>? overrides = ParseResCardAnimOverrides();
+			if (overrides != null)
+			{
+				config.CardAnimOverrides = overrides;
+			}
+		}
 		config.Normalize();
 		return config;
 	}
@@ -218,6 +229,41 @@ public sealed class ModConfig
 		CardAnimOverrides = CardAnimOverrides == null
 			? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 			: new Dictionary<string, string>(CardAnimOverrides, StringComparer.OrdinalIgnoreCase);
+	}
+
+	// [开发配置] 只读取动作映射；资源缺失或格式无效时保留存档映射。
+	private static Dictionary<string, string>? ParseResCardAnimOverrides()
+	{
+		try
+		{
+			using FileAccess? file = FileAccess.Open("res://config.json", FileAccess.ModeFlags.Read);
+			if (file == null)
+			{
+				throw new InvalidOperationException("无法打开 res://config.json");
+			}
+			using JsonDocument document = JsonDocument.Parse(file.GetAsText());
+			if (document.RootElement.ValueKind != JsonValueKind.Object ||
+				!document.RootElement.TryGetProperty("card_anim_overrides", out JsonElement mappings) ||
+				mappings.ValueKind != JsonValueKind.Object)
+			{
+				throw new FormatException("card_anim_overrides 必须是对象");
+			}
+			Dictionary<string, string> result = new(StringComparer.OrdinalIgnoreCase);
+			foreach (JsonProperty mapping in mappings.EnumerateObject())
+			{
+				string? value = mapping.Value.ValueKind == JsonValueKind.String ? mapping.Value.GetString() : null;
+				if (string.IsNullOrWhiteSpace(mapping.Name) || string.IsNullOrWhiteSpace(value) || !result.TryAdd(mapping.Name, value))
+				{
+					throw new FormatException("card_anim_overrides 包含空值或重复类名");
+				}
+			}
+			return result;
+		}
+		catch (Exception ex)
+		{
+			GD.PrintErr("[BattleMageMod] 同步出厂动作映射失败，保留当前映射: " + ex.Message);
+			return null;
+		}
 	}
 
 	private static ModConfig? ParseResConfig()

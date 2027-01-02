@@ -2,7 +2,7 @@
 
 > 用途：记录《杀戮尖塔2》战斗法师 MOD（`J:\STS2MOD\BattleMageMod`）在 2027-01-01 之后的多 agent 协作改动，供其他 agent 同步上下文。
 > 规则：**只追加，不覆盖**。每个 agent 完成一次改动后，在文末「二、改动记录」追加一个新条目，并更新「一、当前基线」中受影响的数字。
-> 最后更新：2027-01-02 20:25（GMT+8）
+> 最后更新：2027-01-02 21:13（GMT+8）
 
 ---
 
@@ -14,7 +14,7 @@
 | 卡牌类总数 | **71**（卡池可获得 65 + 衍生 6） |
 | 本地化键数（zhs/eng 对称） | `cards.json` 146、`powers.json` 74、`orbs.json` 15 |
 | 编译基线 | **0 错误 / 200 唯一警告**（全部 CS86xx 可空性） |
-| `BattleMageMod.dll` | 369,152 B |
+| `BattleMageMod.dll` | 370,688 B |
 | `BattleMageMod.pck` | 369,325,268 B（约 352.2 MiB） |
 | 部署目录 | `J:\SteamLibrary\steamapps\common\Slay the Spire 2\mods\BattleMageMod\`（仅 dll / json / pck 三件） |
 
@@ -145,6 +145,32 @@ dotnet build 'J:\STS2MOD\BattleMageMod\BattleMageMod.csproj' -t:Rebuild -v m --n
 
 - `BattleMageMod 动画动作与卡牌绑定表_R1.md` 第 85 行由用户本人改为 `19A_210`，与当前运行期不一致，本次未改该文件
 - 未实机验证随机动作池变化后的观感
+
+### 条目 #4 — 开发用卡牌动作同步与《天地碎霸》改绑
+
+- 日期：2027-01-02
+- 类型：表现层配置调整
+- 涉及机制：`CardAnimOverrides`；天地碎霸 / `QuasarExplosion`（`19A_550` → `19A_210`）
+
+#### 改动文件清单
+
+| 文件 | 改动 |
+|---|---|
+| `BattleMageModCode\Presentation\ModConfig.cs` | `Load()` 增加开发用同步开关 `SyncCardAnimOverridesFromRes=true`，从 `res://config.json` 读取并整体替换运行期动作映射，保留存档中其他设置；读取失败时保留原映射。默认字典的 `QuasarExplosion` 改为 `SpriteBank.AnimAttackB`。 |
+| `config.json` | `card_anim_overrides.QuasarExplosion` 从 `19A_550` 改为 `19A_210`。 |
+
+#### 验证
+
+- 全量重建与 PCK 导出完成，exit=0，0 错误，200 唯一 CS 警告，与基线一致。
+- 部署 `BattleMageMod.dll` 370,688 B，`BattleMageMod.pck` 369,325,268 B。
+- 部署 PCK 中检出 `QuasarExplosion=19A_210`。
+- 未手动修改或删除 ModStorage 存档；同步发生在加载时的内存中，正常保存设置时仍走原有保存流程。
+
+#### 未同步项 / 遗留
+
+- 游戏内动作与音效尚未实测，重启游戏后验证。
+- 卡面插画由独立流程维护，本次未改 Blender 定格映射或美术资源。
+- 开发同步开关当前开启，发布前需决定是否关闭。
 
 ---
 
